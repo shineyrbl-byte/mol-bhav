@@ -17,3 +17,7 @@ test('finds the offer', () => {
   assert.equal(findOffer('100 रुपये कम करो', 900), 800);
   assert.equal(findOffer('500 से कम में दो', 900), 500);
 });
+test('silly offers count when money is mentioned', () => {
+  assert.equal(findOffer('10 rupees', 1200), 10);
+  assert.equal(findOffer('sell it for ₹1', 1200), 1);
+});
