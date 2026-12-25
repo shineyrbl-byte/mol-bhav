@@ -2,6 +2,8 @@
 
 A voice haggling game. **Anything you say can and will be used against your wallet.**
 
+**[Play it here](https://mol-bhav-two.vercel.app)**
+
 Built for the Sarvam Year-End Hackathon 2026. Work in progress.
 
 Pappu wants ₹1,200 for a kurta. Talk him down in Hindi, English or both. Say you love it and the price jumps. Flatter him, find a loose button, go quiet, or walk away and hope he calls you back.
