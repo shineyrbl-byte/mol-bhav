@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Mol-Bhav</title>
+<meta name="description" content="Haggle out loud with a stubborn shopkeeper. Anything you say can and will be used against your wallet.">
+<meta name="theme-color" content="#2a1733">
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Jersey+10&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body data-screen="title">
+<main>
+  <section id="stage">
+    <canvas id="scene" aria-label="Pappu's kurta stall in a Delhi bazaar at dusk"></canvas>
+    <div id="hud" class="game-only">
+      <div class="chip"><span>Wallet</span><b>₹2,000</b></div>
+      <div class="chip" id="patience"><span>His patience</span><i><u></u></i></div>
+      <button id="mute" class="chip" aria-pressed="false">Sound on</button>
+    </div>
+    <div id="bubble" class="game-only" role="status" hidden><p id="hi" lang="hi"></p><p id="en"></p></div>
+    <div id="pops" aria-live="polite"></div>
+    <div id="title" class="title-only">
+      <h1>Mol-Bhav</h1>
+      <p>Mummy sent you to buy one kurta.<br>Anything you say can and will be used against your wallet.</p>
+      <button id="enter" class="big">Enter the bazaar</button>
+      <small>Talk in Hindi, English or both. You can type too.</small>
+    </div>
+  </section>
+  <footer class="game-only">
+    <p id="you" aria-live="polite"></p>
+    <div id="controls">
+      <button id="walk">Walk away</button>
+      <button id="mic" class="big"><span>Hold to talk</span></button>
+      <button id="pay">Pay <b id="payp">₹1200</b></button>
+    </div>
+    <form id="typed"><input id="msg" maxlength="160" autocomplete="off" placeholder="or type: bhaiya, 400 mein de do" aria-label="Type what you say"><button>Say it</button></form>
+  </footer>
+</main>
+<dialog id="bill">
+  <article>
+    <header><h2 id="b-title"></h2><p id="b-sub"></p></header>
+    <dl id="b-sums"></dl>
+    <div id="b-lines"></div>
+    <p id="b-tip"></p>
+    <div class="mummy"><canvas id="mum" width="40" height="40" aria-hidden="true"></canvas><blockquote><p id="m-hi" lang="hi"></p><p id="m-en"></p></blockquote></div>
+    <div class="row"><button id="again" class="big">Haggle again</button><button id="brag">Copy result</button></div>
+  </article>
+</dialog>
+<script type="module" src="/game.js"></script>
+</body>
+</html>

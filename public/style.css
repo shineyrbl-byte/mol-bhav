@@ -1,0 +1,67 @@
+:root { --night:#2a1733; --plum:#43224a; --cream:#fff1d6; --gold:#ffc53d; --pink:#f0476f; --teal:#12908a; --ink:#24122c; --px:'Jersey 10','Baloo 2',monospace; --body:'Baloo 2',system-ui,sans-serif; }
+* { box-sizing:border-box; margin:0; }
+[hidden] { display:none !important; }
+html,body { height:100%; }
+body { background:var(--night); color:var(--cream); font:500 17px/1.35 var(--body); overflow:hidden; -webkit-tap-highlight-color:transparent; }
+main { height:100dvh; display:grid; grid-template-rows:1fr auto; }
+body[data-screen=title] .game-only, body[data-screen=game] .title-only { display:none !important; }
+#stage { position:relative; overflow:hidden; min-height:0; }
+#scene { position:absolute; inset:0; width:100%; height:100%; image-rendering:pixelated; }
+button { font:400 22px/1 var(--px); color:var(--cream); background:var(--plum); border:0; padding:14px 18px; cursor:pointer; box-shadow:inset 0 -4px 0 #0004, 0 0 0 3px var(--ink); touch-action:manipulation; user-select:none; -webkit-user-select:none; }
+button:hover:not(:disabled) { filter:brightness(1.13); }
+button:active:not(:disabled) { transform:translateY(2px); box-shadow:inset 0 -1px 0 #0004, 0 0 0 3px var(--ink); }
+button:disabled { opacity:.45; cursor:default; }
+:focus-visible { outline:3px solid var(--gold); outline-offset:4px; }
+.big { background:var(--gold); color:var(--ink); font-size:28px; padding:15px 26px; }
+
+#title { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:20px; text-align:center; padding:20px; background:#2a1733b8; }
+#title h1 { font:400 clamp(84px,17vw,176px)/.8 var(--px); color:var(--gold); text-shadow:0 .055em 0 var(--pink),0 .11em 0 var(--ink); }
+#title p { font-size:clamp(18px,2.4vw,24px); max-width:34ch; text-wrap:balance; }
+
+#hud { position:absolute; inset:max(12px,env(safe-area-inset-top)) 12px auto; display:flex; gap:12px; align-items:stretch; }
+.chip { background:var(--ink); color:var(--cream); padding:8px 12px; font:400 21px/1 var(--px); display:flex; align-items:center; gap:9px; box-shadow:none; }
+.chip b { color:var(--gold); }
+#patience i { display:block; width:clamp(50px,12vw,110px); height:10px; background:#fff2; }
+#patience u { display:block; height:100%; width:60%; background:var(--teal); transition:width .4s steps(8), background .4s; }
+#mute { margin-left:auto; }
+
+#bubble { position:absolute; left:50%; top:var(--by,30%); transform:translate(-50%,-100%); width:min(470px,calc(100% - 28px)); background:var(--cream); color:var(--ink); padding:12px 18px 13px; box-shadow:0 0 0 4px var(--ink); text-align:center; }
+#bubble::after { content:''; position:absolute; left:50%; bottom:-14px; margin-left:-7px; width:14px; height:14px; background:var(--cream); box-shadow:-4px 0 0 var(--ink),4px 0 0 var(--ink),0 4px 0 var(--ink); }
+#bubble.shout { background:var(--gold); } #bubble.shout::after { background:var(--gold); }
+#hi { font-weight:700; font-size:clamp(18px,2.3vw,23px); line-height:1.3; }
+#en { font-size:15px; opacity:.78; }
+#pops { position:absolute; left:var(--tx,70%); top:var(--ty,55%); width:0; height:0; }
+.pop { position:absolute; transform:translate(-50%,0); white-space:nowrap; padding:5px 11px; font:400 21px/1.1 var(--px); background:var(--ink); animation:pop 2.6s steps(26) forwards; }
+.pop.up { background:var(--pink); } .pop.down { background:var(--teal); } .pop b { font-weight:400; font-size:28px; margin-right:7px; }
+@keyframes pop { 0%{opacity:0;translate:0 14px} 8%{opacity:1;translate:0 0} 85%{opacity:1;translate:0 0} 100%{opacity:0;translate:0 10px} }
+
+footer { background:var(--ink); padding:10px 14px max(14px,env(safe-area-inset-bottom)); display:grid; gap:11px; justify-items:center; }
+#you { min-height:23px; max-width:70ch; text-align:center; color:#ffe1a8; overflow-wrap:anywhere; }
+#controls { display:flex; gap:12px; align-items:center; justify-content:center; width:min(620px,100%); }
+#controls button { flex:1; white-space:nowrap; }
+#mic { flex:1.7 !important; position:relative; overflow:hidden; touch-action:none; }
+#mic span { position:relative; }
+#mic::before { content:''; position:absolute; inset:0; background:var(--pink); transform:scaleX(var(--lvl,0)); transform-origin:left; }
+#mic.rec { background:#ff8aa3; }
+#pay { background:var(--teal); }
+#typed { display:flex; gap:8px; width:min(620px,100%); }
+#typed input { flex:1; min-width:0; font:500 17px var(--body); padding:9px 13px; background:#3a2142; color:var(--cream); border:0; }
+#typed input::placeholder { color:#cdb3cf; }
+
+dialog { border:0; padding:0; margin:auto; width:min(440px,calc(100% - 24px)); max-height:calc(100dvh - 24px); background:var(--cream); color:var(--ink); box-shadow:0 0 0 5px var(--ink); }
+dialog::backdrop { background:#1a0c22c9; }
+dialog[open] { animation:print .5s steps(9); }
+@keyframes print { from { clip-path:inset(0 0 100% 0); } to { clip-path:inset(0); } }
+article { padding:22px 24px 24px; display:grid; gap:15px; }
+article h2 { font:400 44px/.9 var(--px); } #b-sub { margin-top:5px; }
+dl { display:grid; grid-template-columns:1fr auto; gap:3px 12px; font-family:var(--px); font-size:23px; line-height:1.15; border-block:3px dashed #24122c55; padding:11px 0; }
+dd { text-align:right; } .tot { font-size:31px; }
+#b-lines { display:grid; gap:9px; font-size:16px; }
+#b-lines b { font:400 22px/1 var(--px); } .bad b { color:#b81e47; } .ok b { color:#0b6b66; }
+.mummy { display:flex; gap:13px; align-items:center; background:#ffd9a0; padding:11px 13px; }
+.mummy canvas { width:80px; height:80px; image-rendering:pixelated; flex:none; }
+#m-hi { font-weight:700; line-height:1.25; } #m-en { font-size:15px; }
+.row { display:flex; gap:12px; } .row button { flex:1; padding-inline:8px; }
+@media (max-width:520px) { #controls button { padding-inline:8px; font-size:20px; } #mic { font-size:24px !important; } #patience span { display:none; } }
+@media (max-height:640px) { #you { min-height:20px; font-size:15px; } footer { gap:7px; padding-top:6px; } button { padding-block:11px; } }
+@media (prefers-reduced-motion:reduce) { .pop { animation-timing-function:step-end; } dialog[open] { animation:none; } }
