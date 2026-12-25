@@ -18,7 +18,7 @@ export const POST = handle(async (request) => {
   if (move.kind === 'say') {
     const audio = form.get('audio');
     if (audio?.size > 1_500_000) throw Object.assign(new Error('That was a speech! Keep it short.'), { status: 413 });
-    const said = (audio?.size ? await hear(audio, ['रुपये', 'भैया', 'कुर्ता', stall.name]) : String(form.get('text') ?? '')).trim().slice(0, 300);
+    const said = (audio?.size ? await hear(audio, [stall.name, 'कुर्ता']) : String(form.get('text') ?? '')).trim().slice(0, 300);
     if (!said) return Response.json({ unheard: true });
     move = await understand(said, stall, prev.ask);
   }

@@ -14,3 +14,7 @@ test('lines with invented prices or missing translations are rejected', () => {
 });
 test('keyword backup spots the basics', () => assert.equal(byWords('kal shaadi hai').urgent, 1));
 test('a stray price is dropped from the farewell', () => assert.equal(dropPrice('मेरा कलेजा रो रहा है! 850 रुपये। ||| My heart weeps! ₹850.'), 'मेरा कलेजा रो रहा है! ||| My heart weeps!'));
+test('several lines are joined, and Hindi never leaks into the subtitle', () => {
+  assert.deepEqual(checkLine('हाय! ||| Oh!\nचलो, 900 रुपये। ||| Fine, ₹900.', [900], 900), { hi: 'हाय! चलो, 900 रुपये।', en: 'Oh! Fine, ₹900.' });
+  assert.equal(checkLine('हाय! ||| Oh! 900 रुपये।', [900], null), null);
+});
