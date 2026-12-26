@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LANGS, detect, plainDigits } from '../lib/langs.js';
+import { LANGS, detect, plainDigits, saysTu } from '../lib/langs.js';
 import { amounts, findOffer } from '../lib/numbers.js';
 import { bestLine, checkLine, strayPrice } from '../lib/talk.js';
 
@@ -29,4 +29,8 @@ test('a reply in the wrong script is rejected, a misplaced price is repaired', (
 });
 test('a sentence said twice is said once', () => {
   assert.deepEqual(checkLine('ଶୁଣନ୍ତୁ! ଦୀପ। ଶୁଣନ୍ତୁ! ଦୀପ। 620 ଟଙ୍କା. ||| Listen! A lamp. Listen! A lamp. ₹620.', [620], 620, 'od-IN'), { hi: 'ଶୁଣନ୍ତୁ! ଦୀପ। 620 ଟଙ୍କା.', en: 'Listen! A lamp. ₹620.' });
+});
+test('tu is caught in other languages too', () => {
+  assert.ok(saysTu('तुझी घासाघीस ऐकून या दिव्याचा आत्मा रडतो', 'mr-IN')); assert.ok(!saysTu('तुम्ही सांगा, किती देणार?', 'mr-IN'));
+  for (const [id, l] of Object.entries(LANGS)) { assert.ok(!saysTu(l.last, id)); assert.ok(!saysTu(l.you, id)); assert.ok(l.tu.split(' ').every((w) => saysTu(w, id)), id); }
 });
