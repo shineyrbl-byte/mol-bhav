@@ -65,3 +65,20 @@ dd { text-align:right; } .tot { font-size:31px; }
 @media (max-width:520px) { #controls button { padding-inline:8px; font-size:20px; } #mic { font-size:24px !important; } #patience span { display:none; } }
 @media (max-height:640px) { #you { min-height:20px; font-size:15px; } footer { gap:7px; padding-top:6px; } button { padding-block:11px; } }
 @media (prefers-reduced-motion:reduce) { .pop { animation-timing-function:step-end; } dialog[open] { animation:none; } }
+
+#picks { display:grid; gap:10px; margin-top:8px; } #picks > span { font-size:16px; }
+#pickrow { display:flex; gap:12px; justify-content:center; }
+#pickrow button { padding:0; width:72px; background:var(--ink); display:grid; justify-items:center; font-size:19px; overflow:hidden; }
+#pickrow canvas { width:72px; height:79px; image-rendering:pixelated; display:block; } #pickrow span { padding:4px 0 7px; }
+#card { position:absolute; left:50%; bottom:14px; transform:translateX(-50%); background:var(--ink); padding:10px 16px; text-align:center; display:grid; gap:2px; width:max-content; max-width:calc(100% - 24px); }
+#card b { font:400 25px/1.05 var(--px); color:var(--gold); } #card span { font-size:16px; }
+#wipe { position:absolute; inset:0; background:var(--ink); clip-path:inset(0 100% 0 0); pointer-events:none; }
+#wipe.go { animation:wipe 1.1s steps(16) forwards; }
+@keyframes wipe { 0%{clip-path:inset(0 100% 0 0)} 42%,58%{clip-path:inset(0)} 100%{clip-path:inset(0 0 0 100%)} }
+#b-trip { list-style:none; padding:0; display:grid; gap:5px; }
+#b-trip li { display:grid; grid-template-columns:36px 1fr auto; gap:10px; align-items:center; font-size:16px; line-height:1.2; }
+#b-trip canvas { width:36px; height:40px; image-rendering:pixelated; } #b-trip b { font:400 24px/1 var(--px); }
+#b-trip s { opacity:.55; font-size:15px; margin-right:6px; } #b-trip .miss { color:#b81e47; }
+dialog { overflow:auto; }
+@media (max-width:520px) { #pickrow { gap:7px; } #pickrow button, #pickrow canvas { width:62px; } #pickrow canvas { height:68px; } #hud { gap:7px; } .chip { padding:8px 9px; font-size:19px; } .chip span:first-child:not(:last-child) { display:none; } }
+@media (max-height:600px) { #title { gap:10px; } #title h1 { font-size:80px; } #picks > span { display:none; } }

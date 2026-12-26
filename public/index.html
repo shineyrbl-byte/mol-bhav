@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Mol-Bhav</title>
 <meta name="description" content="Haggle out loud with a stubborn shopkeeper. Anything you say can and will be used against your wallet.">
+<meta property="og:title" content="Mol-Bhav: haggle out loud"><meta property="og:description" content="₹2,000, five stubborn sellers, and your big mouth."><meta property="og:image" content="https://mol-bhav-two.vercel.app/og.png"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#2a1733">
 <link rel="icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,19 +15,23 @@
 <body data-screen="title">
 <main>
   <section id="stage">
-    <canvas id="scene" aria-label="Pappu's kurta stall in a Delhi bazaar at dusk"></canvas>
+    <canvas id="scene" aria-label="A shopkeeper at a stall in a Delhi bazaar"></canvas>
     <div id="hud" class="game-only">
-      <div class="chip"><span>Wallet</span><b>₹2,000</b></div>
-      <div class="chip" id="patience"><span>His patience</span><i><u></u></i></div>
+      <div class="chip"><span>Wallet</span><b id="wallet">₹2,000</b></div>
+      <div class="chip" id="stopchip"><span id="stop">1 of 5</span></div>
+      <div class="chip" id="patience"><span>Patience</span><i><u></u></i></div>
       <button id="mute" class="chip" aria-pressed="false">Sound on</button>
     </div>
     <div id="bubble" class="game-only" role="status" hidden><p id="hi" lang="hi"></p><p id="en"></p></div>
     <div id="pops" aria-live="polite"></div>
+    <div id="card" class="game-only" hidden><b id="c-item"></b><span id="c-hint"></span></div>
+    <div id="wipe" aria-hidden="true"></div>
     <div id="title" class="title-only">
       <h1>Mol-Bhav</h1>
-      <p>Mummy sent you to buy one kurta.<br>Anything you say can and will be used against your wallet.</p>
-      <button id="enter" class="big">Enter the bazaar</button>
-      <small>Talk in Hindi, English or both. You can type too.</small>
+      <p>Mummy gave you ₹2,000 and a list. Haggle out loud. Anything you say can and will be used against your wallet.</p>
+      <button id="enter" class="big">Go shopping</button>
+      <small id="note">Talk in Hindi, English or a mix. One seller loves Tamil. You can type too.</small>
+      <div id="picks"><span>In a hurry? Haggle at just one stall:</span><div id="pickrow"></div></div>
     </div>
   </section>
   <footer class="game-only">
@@ -45,7 +50,8 @@
     <dl id="b-sums"></dl>
     <div id="b-lines"></div>
     <p id="b-tip"></p>
-    <div class="mummy"><canvas id="mum" width="40" height="40" aria-hidden="true"></canvas><blockquote><p id="m-hi" lang="hi"></p><p id="m-en"></p></blockquote></div>
+    <ul id="b-trip" hidden></ul>
+    <div class="mummy" id="mumbox"><canvas id="mum" width="40" height="40" aria-hidden="true"></canvas><blockquote><p id="m-hi" lang="hi"></p><p id="m-en"></p></blockquote></div>
     <div class="row"><button id="again" class="big">Haggle again</button><button id="brag">Copy result</button></div>
   </article>
 </dialog>
