@@ -12,7 +12,20 @@ const FACES = { love: 'greedy', urgent: 'greedy', flaw: 'hurt', compare: 'hurt',
 
 function place() {
   const [, by] = scene.at(0, 47), [tx, ty] = scene.at(57, 121), st = $('stage').style;
-  st.setProperty('--by', Math.max(by, 24) + '%'); st.setProperty('--tx', tx + '%'); st.setProperty('--ty', ty + '%');
+  st.setProperty('--by', Math.max(by, 24) + '%'); fit(); st.setProperty('--tx', tx + '%'); st.setProperty('--ty', ty + '%');
+}
+// Keep the whole speech bubble on screen: use the space between the chips, then smaller text, then slide down.
+function fit() {
+  const b = $('bubble');
+  if (b.hidden) return;
+  const s = $('stage').getBoundingClientRect(), mid = s.left + s.width / 2;
+  const chips = [...$('hud').children].map((c) => c.getBoundingClientRect()).filter((r) => r.width);
+  const gap = Math.min(...chips.map((r) => (r.right < mid ? mid - r.right : r.left > mid ? r.left - mid : 0)));
+  const w = Math.min(s.width - 28, Math.max(470, Math.min(640, 2 * gap - 24)));
+  const top = w / 2 + 6 > gap ? Math.max(...chips.map((r) => r.bottom)) - s.top + 10 : 10;
+  b.style.width = w + 'px'; b.style.marginTop = 0;
+  for (const z of [1, 0.92, 0.84, 0.76]) { b.style.setProperty('--fs', z); if (b.getBoundingClientRect().top - s.top >= top) return; }
+  b.style.marginTop = top - (b.getBoundingClientRect().top - s.top) + 'px';
 }
 addEventListener('resize', () => setTimeout(place, 50));
 
