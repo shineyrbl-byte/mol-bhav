@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { addPrice, bestLine, checkLine, family, dropPrice, fixPrice, isTu, strayPrice, byWords } from '../lib/talk.js';
+import { addPrice, bestLine, checkLine, family, dropPrice, fixPrice, isTu, namesSomeone, pickJoke, strayPrice, byWords } from '../lib/talk.js';
+import { STALLS } from '../lib/stalls.js';
 
 test('a wrong price is corrected and the joke survives', () => {
   const fixed = fixPrice('400? हाय! 1670 रुपये। ||| 400? Ouch! ₹1,670.', [1560, 400], 1560);
@@ -42,9 +43,30 @@ test('blunt tu forms are caught, polite ones are not', () => {
 });
 test('a Hindi price after the English half is moved, not fatal', () => {
   const want = { hi: 'टमाटर आराम कर रहा है! 110 रुपये।', en: 'My tomato is resting! ₹110.' };
-  for (const x of ['टमाटर आराम कर रहा है! ||| My tomato is resting! ||| 110 रुपये।', 'टमाटर आराम कर रहा है! ||| My tomato is resting! 110 रुपये।']) assert.deepEqual(bestLine(strayPrice(x), [110], 110), want);
+  for (const x of ['टमाटर आराम कर रहा है! ||| My tomato is resting! ||| 110 रुपये।', 'टमाटर आराम कर रहा है! ||| My tomato is resting! 110 रुपये।', 'टमाटर आराम कर रहा है! ||| My tomato is resting! ||| इसके लिए 110 रुपये।']) assert.deepEqual(bestLine(strayPrice(x), [110], 110), want);
   assert.equal(strayPrice('चलो, 110 रुपये। ||| Fine, ₹110.'), 'चलो, 110 रुपये। ||| Fine, ₹110.');
 });
 test('two pairs on one line are both kept', () => {
   assert.deepEqual(bestLine(strayPrice('टमाटर रो रहे हैं! ||| The tomatoes are crying! बोलो, 110 रुपये। ||| Fine, ₹110.'), [110], 110), { hi: 'टमाटर रो रहे हैं! बोलो, 110 रुपये।', en: 'The tomatoes are crying! Fine, ₹110.' });
+});
+test('real people are never named', () => {
+  const no = (en, hi = 'हाय!') => assert.ok(namesSomeone({ hi, en }), en), ok = (en, said) => assert.ok(!namesSomeone({ hi: 'हाय!', en }, said), en);
+  no('These stares are killing me, Amitabh Bachchan came to buy this!'); no('Even Ravi wanted this kurta!'); no('A star wanted it!', 'सलमान भी आए थे!');
+  ok('Oh wow! Even my nephew in America never bargains. Fine, ₹900.'); ok('Vanakkam, Kanna! Your Mummy will love it, I promise.'); ok('That Myntra app is lying!', 'myntra pe sasta hai');
+});
+test('jokes fit the moment, never repeat, and every stall is covered', () => {
+  for (const st of Object.values(STALLS)) {
+    for (const id of ['chat', 'offer', 'flaw', 'compare', 'sob', 'flatter', 'love', 'urgent', 'silence', 'called_back', st.quirk.id]) assert.ok(st.jokes[id]?.length, st.id + ' ' + id);
+    for (const id of ['deal', 'let_go']) for (const [hi, en] of st.byes[id]) assert.ok(/[\u0900-\u097f]/.test(hi) && !isTu(hi) && en && !namesSomeone({ hi, en }), hi);
+    const used = [], q = [{ id: st.quirk.id }];
+    for (let j; (j = pickJoke(st, q, used));) { assert.ok(!used.includes(j)); used.push(j); }
+    assert.equal(used.length, st.jokes[st.quirk.id].length);
+  }
+  assert.equal(pickJoke(STALLS.pappu, [{ id: 'rude' }], []), null);
+});
+test('wrong scripts and narration are rejected, and ages keep their number', () => {
+  assert.equal(checkLine('चান্দू है! ||| Old!', [700], null), null);
+  assert.equal(checkLine('चंदू धीरे से बोला: पुराना है! ||| Old!', [700], null), null);
+  const x = '500 साल पुराना रंग! 470 रुपये। ||| It is 500-year-old colour! ₹470.';
+  assert.equal(fixPrice(x, [470], 470), x); assert.ok(checkLine(x, [470], 470));
 });
