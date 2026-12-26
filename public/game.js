@@ -39,7 +39,7 @@ function price(n) { G.ask = n; scene.s.price = n; $('payp').textContent = rupees
 function mood(n) { scene.s.mood = n; const u = $('patience').querySelector('u'); u.style.width = n + '%'; u.style.background = n < 30 ? 'var(--pink)' : n < 50 ? 'var(--gold)' : 'var(--teal)'; }
 
 async function perform(line, shout) {
-  $('hi').textContent = line.hi; $('en').textContent = line.en;
+  $('hi').textContent = line.hi; $('hi').lang = (line.lang ?? 'hi-IN').slice(0, 2); $('en').textContent = line.en;
   $('bubble').classList.toggle('shout', !!shout); $('bubble').hidden = false; place();
   await say(line.audio, (v) => { scene.s.talk = v; });
 }

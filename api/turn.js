@@ -3,10 +3,11 @@ import { play, bill } from '../lib/engine.js';
 import { addStop, nextStall, homecoming } from '../lib/trip.js';
 import { seal, open } from '../lib/seal.js';
 import { hear } from '../lib/sarvam.js';
+import { detect } from '../lib/langs.js';
 import { understand, answer } from '../lib/talk.js';
 import { handle } from '../lib/http.js';
 
-const line = (who, l) => ({ ...l, audio: seal('line', { text: l.hi, voice: who.voice, lang: who.lang }) });
+const line = (who, l) => ({ ...l, audio: seal('line', { text: l.hi, voice: who.voice, lang: l.lang ?? who.lang }) });
 
 export const POST = handle(async (request) => {
   const form = await request.formData();
@@ -19,8 +20,10 @@ export const POST = handle(async (request) => {
   if (move.kind === 'say') {
     const audio = form.get('audio');
     if (audio?.size > 1_500_000) throw Object.assign(new Error('That was a speech! Keep it short.'), { status: 413 });
-    const said = (audio?.size ? await hear(audio, [stall.name, stall.item.hi]) : String(form.get('text') ?? '')).trim().slice(0, 300);
+    const heard = audio?.size ? await hear(audio, [stall.name, stall.item.hi]) : { text: String(form.get('text') ?? '').trim() };
+    const said = heard.text.slice(0, 300);
     if (!said) return Response.json({ unheard: true });
+    prev.lang = detect(said, heard.lang, prev.lang);
     move = await understand(said, stall, prev.ask);
   }
 
