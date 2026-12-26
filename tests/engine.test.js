@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame, play, bill, MAX_TURNS } from '../lib/engine.js';
-import { STALLS } from '../lib/stalls.js';
+import { STALLS, ROUTE } from '../lib/stalls.js';
+import { newTrip, nextStall, addStop, homecoming } from '../lib/trip.js';
 const fresh = () => newGame(STALLS.pappu);
 const say = (o) => ({ kind: 'say', said: '', tactics: [], ...o });
 const run = (...moves) => moves.reduce((s, m) => play(s, m).state, fresh());
@@ -38,4 +39,25 @@ test('the bill blames the costliest line', () => {
   const s = run(say({ said: 'wow', tactics: ['love'] }), { kind: 'pay' });
   const b = bill(s);
   assert.equal(b.worst.said, 'wow'); assert.equal(b.grade, 'bad');
+});
+test('you cannot spend more than the wallet', () => {
+  const s = play(newGame(STALLS.pappu, 500), { kind: 'pay' }, STALLS.pappu).state;
+  assert.equal(s.end, null); assert.equal(s.log[0].events[0].id, 'broke');
+});
+test('each stall has a secret that lowers its price', () => {
+  for (const stall of Object.values(STALLS)) {
+    const s = play(newGame(stall), say({ tactics: [stall.quirk.id] }), stall).state;
+    assert.ok(s.ask < stall.ask, stall.id);
+  }
+});
+test('the list is affordable with good haggling, not without it', () => {
+  const sum = (k) => ROUTE.reduce((n, id) => n + STALLS[id][k], 0);
+  assert.ok(sum('floor') < 2000 * 0.7); assert.ok(sum('ask') > 2000 * 1.5);
+});
+test('a trip carries the wallet and ends with Mummy', () => {
+  let t = newTrip();
+  while (nextStall(t)) { const st = nextStall(t); t = addStop(t, { end: 'deal', paid: st.floor, start: st.ask, floor: st.floor, score: 100 }); }
+  const h = homecoming(t);
+  assert.equal(h.verdict, 'perfect'); assert.equal(h.wallet, 2000 - h.spent);
+  assert.equal(homecoming(addStop(newTrip(), { end: 'walked', paid: null, score: 0 })).verdict, 'empty');
 });

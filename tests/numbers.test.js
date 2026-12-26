@@ -21,3 +21,7 @@ test('silly offers count when money is mentioned', () => {
   assert.equal(findOffer('10 rupees', 1200), 10);
   assert.equal(findOffer('sell it for ₹1', 1200), 1);
 });
+test('Tamil amounts and old stories', () => {
+  assert.equal(findOffer('ஐநூறு ரூபாய்', 1400), 500);
+  assert.equal(findOffer('400 साल पुराना नहीं है', 700), null);
+});
