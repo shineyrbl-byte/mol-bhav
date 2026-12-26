@@ -56,13 +56,17 @@ test('real people are never named', () => {
 });
 test('jokes fit the moment, never repeat, and every stall is covered', () => {
   for (const st of Object.values(STALLS)) {
-    for (const id of ['chat', 'offer', 'flaw', 'compare', 'sob', 'flatter', 'love', 'urgent', 'silence', 'called_back', st.quirk.id]) assert.ok(st.jokes[id]?.length, st.id + ' ' + id);
+    for (const o of st.openings) assert.ok(o.hi.includes(String(st.ask)) && o.en && !isTu(o.hi), o.hi);
+    for (const id of ['chat', 'plead', 'offer', 'flaw', 'compare', 'sob', 'flatter', 'love', 'urgent', 'silence', 'called_back', st.quirk.id]) assert.ok(st.jokes[id]?.length, st.id + ' ' + id);
     for (const id of ['deal', 'let_go']) for (const [hi, en] of st.byes[id]) assert.ok(/[\u0900-\u097f]/.test(hi) && !isTu(hi) && en && !namesSomeone({ hi, en }), hi);
     const used = [], q = [{ id: st.quirk.id }];
     for (let j; (j = pickJoke(st, q, used));) { assert.ok(!used.includes(j)); used.push(j); }
     assert.equal(used.length, st.jokes[st.quirk.id].length);
   }
   assert.equal(pickJoke(STALLS.pappu, [{ id: 'rude' }], []), null);
+  const all = STALLS.pappu.jokes.plead;
+  assert.equal(pickJoke(STALLS.pappu, [{ id: 'plead' }], [], all.slice(1)), all[0]);
+  assert.ok(pickJoke(STALLS.pappu, [{ id: 'plead' }], [], all));
 });
 test('wrong scripts and narration are rejected, and ages keep their number', () => {
   assert.equal(checkLine('चান্দू है! ||| Old!', [700], null), null);

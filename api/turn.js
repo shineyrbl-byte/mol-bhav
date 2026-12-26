@@ -27,7 +27,7 @@ export const POST = handle(async (request) => {
   const { state, events } = play(prev, move, stall);
   const reply = await answer(stall, state, move, events);
   state.log.at(-1).reply = reply.hi;
-  const out = { state: seal('game', state, 180), heard: move.said, kind: move.kind, events, ask: state.ask, mood: state.mood, end: state.end, line: line(stall, reply) };
+  const out = { joke: state.log.at(-1).joke, state: seal('game', state, 180), heard: move.said, kind: move.kind, events, ask: state.ask, mood: state.mood, end: state.end, line: line(stall, reply) };
   if (state.end) {
     out.bill = bill(state, stall);
     const trip = addStop(state.trip, out.bill);

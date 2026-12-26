@@ -72,6 +72,12 @@ async function api(path, body) {
   return j;
 }
 
+// Jokes already heard on this device, so the next game sounds different.
+const memory = { seen: [], greeted: '' };
+try { Object.assign(memory, JSON.parse(localStorage.getItem('molbhav') || '{}')); } catch { /* private mode */ }
+if (!Array.isArray(memory.seen)) memory.seen = [];
+const remember = () => { try { localStorage.setItem('molbhav', JSON.stringify(memory)); } catch { /* private mode */ } };
+
 const NAMES = { sabzi: 'Ramu', pappu: 'Pappu', saree: 'Aunty', antique: 'Chandu', auto: 'Bittu' };
 
 // only: a single stall. trip: the sealed trip so far, to walk on to the next stall.
@@ -83,7 +89,7 @@ async function start({ only = null, trip = null } = {}) {
   const w = $('wipe'); w.classList.remove('go'); void w.offsetWidth; w.classList.add('go');
   if (moving) { scene.s.target = 260; for (let i = 0; i < 5; i++) setTimeout(fx.step, i * 130); }
   let r;
-  try { [r] = await Promise.all([api('/api/start', JSON.stringify(trip ? { trip } : { stall: only })), sleep(520)]); }
+  try { [r] = await Promise.all([api('/api/start', JSON.stringify({ ...(trip ? { trip } : { stall: only }), ...memory })), sleep(520)]); }
   catch (e) {
     if (round !== G.round) return;
     if (trip) { G.trip = trip; $('b-tip').textContent = e.message; $('bill').showModal(); return; }
@@ -93,6 +99,7 @@ async function start({ only = null, trip = null } = {}) {
   document.body.dataset.screen = 'game';
   Object.assign(scene.s, { title: false, player: -190, target: HOME, price: r.ask });
   scene.stall(r.stall.id); scene.s.shown = r.ask;
+  memory.greeted = r.line.hi; remember();
   G.state = r.state; G.stall = r.stall; G.over = false; price(r.ask); mood(r.mood);
   $('wallet').textContent = rupees(r.wallet); $('stop').textContent = r.solo ? 'One stall' : `${r.stop} of ${r.stops}`;
   $('c-item').textContent = `On the list: ${r.stall.item}`; $('c-hint').textContent = r.stall.hint; $('card').hidden = false;
@@ -116,6 +123,7 @@ async function turn(fields) {
   if (r.unheard) { $('you').textContent = "Too much bazaar noise. Nobody caught that. Try again."; lock(false); watchSilence(); return; }
 
   G.state = r.state;
+  if (r.joke) { memory.seen = [...memory.seen.filter((j) => j !== r.joke), r.joke].slice(-80); remember(); }
   if (r.heard) $('you').textContent = '“' + r.heard + '”';
   if (r.kind === 'walk' && !leaving) { stroll(); await sleep(1500); }
   const lead = r.events.findLast((e) => FACES[e.id]);
