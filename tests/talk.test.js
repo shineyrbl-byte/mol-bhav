@@ -70,3 +70,6 @@ test('wrong scripts and narration are rejected, and ages keep their number', () 
   const x = '500 साल पुराना रंग! 470 रुपये। ||| It is 500-year-old colour! ₹470.';
   assert.equal(fixPrice(x, [470], 470), x); assert.ok(checkLine(x, [470], 470));
 });
+test('four-part replies are two pairs', () => {
+  assert.deepEqual(bestLine(strayPrice('राजा का विज़िटिंग कार्ड है। ||| It is the visiting card. ||| 590 रुपये। ||| ₹590.'), [590], 590), { hi: 'राजा का विज़िटिंग कार्ड है। 590 रुपये।', en: 'It is the visiting card. ₹590.' });
+});

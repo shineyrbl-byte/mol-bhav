@@ -111,7 +111,7 @@ async function turn(fields) {
   const leaving = fields.kind === 'walk';
   if (leaving) stroll();
   try { [r] = await Promise.all([api('/api/turn', form), leaving && sleep(1700)]); }
-  catch (e) { scene.s.target = HOME; if (fields.text && !$('msg').value) $('msg').value = fields.text; $('you').textContent = e.name === 'TimeoutError' ? 'Another customer interrupted. Say it again.' : e.message; lock(false); watchSilence(); return; }
+  catch (e) { scene.s.target = HOME; if (fields.text && !$('msg').value) $('msg').value = fields.text; $('you').textContent = ['TimeoutError', 'TypeError'].includes(e.name) ? 'Another customer interrupted. Say it again.' : e.message; lock(false); watchSilence(); return; }
   if (round !== G.round) return;
   if (r.unheard) { $('you').textContent = "Too much bazaar noise. Nobody caught that. Try again."; lock(false); watchSilence(); return; }
 
