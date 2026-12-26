@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { addPrice, bestLine, checkLine, family, dropPrice, fixPrice, byWords } from '../lib/talk.js';
+import { addPrice, bestLine, checkLine, family, dropPrice, fixPrice, isTu, strayPrice, byWords } from '../lib/talk.js';
 
 test('a wrong price is corrected and the joke survives', () => {
   const fixed = fixPrice('400? हाय! 1670 रुपये। ||| 400? Ouch! ₹1,670.', [1560, 400], 1560);
@@ -35,4 +35,16 @@ test('family talk is read from the right side', () => {
 test('one good line is kept when the rest is too long', () => {
   const long = 'बहुत '.repeat(30);
   assert.equal(bestLine(`${long} ||| ${'so '.repeat(30)}\nचलो, 900 रुपये। ||| Fine, ₹900.`, [900], 900).en, 'Fine, ₹900.');
+});
+test('blunt tu forms are caught, polite ones are not', () => {
+  for (const x of ['चुप? डरेगा क्या?', 'तेरे लिए 470', 'तू जा!']) assert.ok(isTu(x), x);
+  for (const x of ['डर गए क्या?', 'तुम्हारे लिए 470', 'आप लेंगे क्या?', 'तूफान आ रहा है']) assert.ok(!isTu(x), x);
+});
+test('a Hindi price after the English half is moved, not fatal', () => {
+  const want = { hi: 'टमाटर आराम कर रहा है! 110 रुपये।', en: 'My tomato is resting! ₹110.' };
+  for (const x of ['टमाटर आराम कर रहा है! ||| My tomato is resting! ||| 110 रुपये।', 'टमाटर आराम कर रहा है! ||| My tomato is resting! 110 रुपये।']) assert.deepEqual(bestLine(strayPrice(x), [110], 110), want);
+  assert.equal(strayPrice('चलो, 110 रुपये। ||| Fine, ₹110.'), 'चलो, 110 रुपये। ||| Fine, ₹110.');
+});
+test('two pairs on one line are both kept', () => {
+  assert.deepEqual(bestLine(strayPrice('टमाटर रो रहे हैं! ||| The tomatoes are crying! बोलो, 110 रुपये। ||| Fine, ₹110.'), [110], 110), { hi: 'टमाटर रो रहे हैं! बोलो, 110 रुपये।', en: 'The tomatoes are crying! Fine, ₹110.' });
 });
