@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LANGS, detect, plainDigits, saysTu } from '../lib/langs.js';
 import { amounts, findOffer } from '../lib/numbers.js';
-import { bestLine, checkLine, strayPrice } from '../lib/talk.js';
+import { bestLine, checkLine, namesSomeone, strayPrice } from '../lib/talk.js';
 
 const HEARD = {
   'te-IN': 'అన్నా, ఇది చాలా ఎక్కువ. 400-కి ఇవ్వండి.', 'pa-IN': 'ਭਾਜੀ, ਇਹ ਬਹੁਤ ਮਹਿੰਗਾ ਹੈ, 400 ਵਿੱਚ ਦੇ ਦਿਓ।', 'bn-IN': 'দাদা, এটা খুব দামি, ₹400-এ দিন।',
@@ -33,4 +33,12 @@ test('a sentence said twice is said once', () => {
 test('tu is caught in other languages too', () => {
   assert.ok(saysTu('तुझी घासाघीस ऐकून या दिव्याचा आत्मा रडतो', 'mr-IN')); assert.ok(!saysTu('तुम्ही सांगा, किती देणार?', 'mr-IN'));
   for (const [id, l] of Object.entries(LANGS)) { assert.ok(!saysTu(l.last, id)); assert.ok(!saysTu(l.you, id)); assert.ok(l.tu.split(' ').every((w) => saysTu(w, id)), id); }
+});
+test('China is a place, not a person', () => {
+  assert.ok(!namesSomeone({ hi: 'x', en: 'It was made by a Chinese king, in China.' }));
+  assert.ok(namesSomeone({ hi: 'x', en: 'It was made by the great Rohan himself.' }));
+});
+test('an English sentence in the spoken half moves to the subtitle', () => {
+  const r = checkLine('किंमत कुजबुजून सांगा. whisper your price, the walls are listening. 490 रुपये। ||| 490 rupees.', [490], 490, 'mr-IN');
+  assert.equal(r.hi, 'किंमत कुजबुजून सांगा. 490 रुपये।'); assert.equal(r.en, 'whisper your price, the walls are listening. 490 rupees.');
 });
