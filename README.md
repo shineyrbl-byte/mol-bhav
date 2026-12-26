@@ -18,6 +18,12 @@ Mummy gives you ₹2,000 and a list of five things. At full price they cost almo
 | "Antique" lamp | Chandu, thriller narrator | <details><summary>show</summary>Ask about the price sticker</details> |
 | Ride home | Bittu, the final boss | <details><summary>show</summary>Ask for the meter</details> |
 
+## Ulta Mol-Bhav: run the shop
+
+Now you stand behind the counter, and the same five sellers come back as customers. Each has a secret highest price and a soft spot. Name your price, praise the goods, stay quiet. When they walk out, watch them: a customer who stops and looks back is bluffing. Let a bluffer go and they return with more money; let a real one go and the sale is lost. Make ₹1,500 to cover the day's rent. The rules are in `lib/ulta.js`.
+
+[Open the shop](https://mol-bhav-two.vercel.app/?ulta)
+
 ## Ten Indian languages
 
 Hindi, Bengali, Tamil, Telugu, Marathi, Gujarati, Kannada, Malayalam, Punjabi and Odia. Just start talking: Saaras hears which language it is, and the seller answers in it, in the right script and in the same voice. Switch in the middle of a haggle and the seller switches too. `lib/langs.js` holds the languages.

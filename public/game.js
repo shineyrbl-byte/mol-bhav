@@ -5,10 +5,13 @@ const $ = (id) => document.getElementById(id);
 const scene = createScene($('scene'));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const rupees = (n) => '₹' + n.toLocaleString('en-IN');
-const G = { state: null, ask: 1200, busy: true, over: true, quiet: null, silences: 0, round: 0, result: null, trip: null, stall: null, only: null, next: null };
+const G = { state: null, ask: 1200, busy: true, over: true, quiet: null, silences: 0, round: 0, result: null, trip: null, stall: null, only: null, next: null, ulta: false, leaving: null };
 const HOME = -56;
 
-const FACES = { love: 'greedy', urgent: 'greedy', flaw: 'hurt', compare: 'hurt', flatter: 'blush', sob: 'cry', rude: 'angry', insult: 'shock', offer: 'shock', silence: 'sweat', bored: 'angry', called_back: 'shout', let_go: 'angry', kicked: 'angry', closed: 'angry', deal: 'cry', dhaniya: 'shock', hero: 'blush', tamil: 'blush', fake: 'sweat', meter: 'sweat', broke: 'shock' };
+const FACES = { love: 'greedy', urgent: 'greedy', flaw: 'hurt', compare: 'hurt', flatter: 'blush', sob: 'cry', rude: 'angry', insult: 'shock', offer: 'shock', silence: 'sweat', bored: 'angry', called_back: 'shout', let_go: 'angry', kicked: 'angry', closed: 'angry', deal: 'cry', dhaniya: 'shock', hero: 'blush', tamil: 'blush', fake: 'sweat', meter: 'sweat', broke: 'shock',
+  praise: 'idle', scarce: 'sweat', gift: 'greedy', firm: 'hurt', desperate: 'greedy', price: 'shock', big_drop: 'greedy', begged: 'greedy', saved: 'blush', came_back: 'sweat', stormed: 'angry', lost: 'angry', tomato: 'cry', son: 'cry', story: 'shock', loud: 'greedy' };
+// In your own shop the customer enjoys what a seller would hate.
+const faceOf = (id) => (G.ulta && id === 'flaw' ? 'greedy' : FACES[id]);
 
 function place() {
   const [, by] = scene.at(0, 47), [tx, ty] = scene.at(57, 121), st = $('stage').style;
@@ -31,7 +34,7 @@ addEventListener('resize', () => setTimeout(place, 50));
 
 function lock(b) {
   G.busy = b;
-  for (const id of ['walk', 'pay']) $(id).disabled = b || G.over;
+  for (const id of ['walk', 'pay']) $(id).disabled = b || G.over || (id === 'walk' && G.ulta && !G.leaving);
   $('mic').disabled = (b || G.over) && !rec.on;
   $('typed').querySelector('button').disabled = b || G.over;
 }
@@ -46,7 +49,7 @@ async function perform(line, shout) {
 
 function pop(e, i) {
   const d = document.createElement('div');
-  d.className = 'pop ' + (e.delta > 0 ? 'up' : e.delta < 0 ? 'down' : '');
+  d.className = 'pop ' + (e.delta ? ((e.delta > 0) !== G.ulta ? 'up' : 'down') : '');
   if (e.delta) { const b = document.createElement('b'); b.textContent = (e.delta > 0 ? '+' : '−') + rupees(Math.abs(e.delta)); d.append(b); }
   d.append(e.label); d.style.marginTop = i * 36 + 'px'; $('pops').append(d);
   // Keep the label inside the stage on narrow screens
@@ -62,7 +65,7 @@ function watchSilence() {
   G.quiet = setTimeout(() => {
     if (G.busy || G.over || rec.on || $('msg').value || document.hidden) return;
     G.silences++; $('you').textContent = '…'; turn({ kind: 'silence' });
-  }, 8000);
+  }, G.leaving ? 6000 : 8000);
 }
 
 async function api(path, body) {
@@ -81,15 +84,18 @@ const remember = () => { try { localStorage.setItem('molbhav', JSON.stringify(me
 const NAMES = { sabzi: 'Ramu', pappu: 'Pappu', saree: 'Aunty', antique: 'Chandu', auto: 'Bittu' };
 
 // only: a single stall. trip: the sealed trip so far, to walk on to the next stall.
-async function start({ only = null, trip = null } = {}) {
+async function start({ only = null, trip = null, ulta = G.ulta } = {}) {
   const round = ++G.round, moving = document.body.dataset.screen === 'game';
   hush(); if ($('bill').open) $('bill').close();
-  Object.assign(G, { silences: 0, over: true, result: null, trip: null, next: null }); if (!trip) G.only = only;
+  G.ulta = ulta; document.body.dataset.mode = ulta ? 'ulta' : 'shop';
+  $('wname').textContent = ulta ? 'Profit' : 'Wallet'; $('walk').textContent = ulta ? 'Let them go' : 'Walk away'; $('payw').textContent = ulta ? 'Sell for' : 'Pay';
+  $('msg').placeholder = ulta ? 'or type: ek hi bacha hai, 500 lagega' : 'or type: bhaiya, 400 mein de do';
+  Object.assign(G, { leaving: null, silences: 0, over: true, result: null, trip: null, next: null }); if (!trip) G.only = only;
   $('bubble').hidden = true; $('card').hidden = true; $('pops').replaceChildren(); $('you').textContent = ''; lock(true);
   const w = $('wipe'); w.classList.remove('go'); void w.offsetWidth; w.classList.add('go');
-  if (moving) { scene.s.target = 260; for (let i = 0; i < 5; i++) setTimeout(fx.step, i * 130); }
+  if (moving) { if (!ulta) scene.s.target = 260; for (let i = 0; i < 5; i++) setTimeout(fx.step, i * 130); }
   let r;
-  try { [r] = await Promise.all([api('/api/start', JSON.stringify({ ...(trip ? { trip } : { stall: only }), ...memory })), sleep(520)]); }
+  try { [r] = await Promise.all([api(ulta ? '/api/ulta' : '/api/start', JSON.stringify({ ...(trip ? { trip } : { stall: only }), ...memory })), sleep(520)]); }
   catch (e) {
     if (round !== G.round) return;
     if (trip) { G.trip = trip; $('b-tip').textContent = e.message; $('bill').showModal(); return; }
@@ -98,12 +104,12 @@ async function start({ only = null, trip = null } = {}) {
   if (round !== G.round) return;
   document.body.dataset.screen = 'game';
   Object.assign(scene.s, { title: false, player: -190, target: HOME, price: r.ask });
-  scene.stall(r.stall.id); scene.s.shown = r.ask;
+  scene.stall(r.stall.id, ulta); scene.s.shown = r.ask;
   memory.greeted = r.line.hi; remember();
   G.state = r.state; G.stall = r.stall; G.over = false; price(r.ask); mood(r.mood);
-  $('wallet').textContent = rupees(r.wallet); $('stop').textContent = r.solo ? 'One stall' : `${r.stop} of ${r.stops}`;
-  $('c-item').textContent = `On the list: ${r.stall.item}`; $('c-hint').textContent = r.stall.hint; $('card').hidden = false;
-  $('you').textContent = `Hold the button (or the space bar) and talk to ${r.stall.name}.`;
+  $('wallet').textContent = rupees(r.wallet); $('stop').textContent = r.solo ? (ulta ? 'One customer' : 'One stall') : `${r.stop} of ${r.stops}`;
+  $('c-item').textContent = ulta ? `${r.stall.name} wants your ${r.stall.item}. You paid ₹${r.stall.cost}.` : `On the list: ${r.stall.item}`; $('c-hint').textContent = r.stall.hint; $('card').hidden = false;
+  $('you').textContent = ulta ? `Name your price and sell it! Hold the button (or the space bar) and talk to ${r.stall.name}.` : `Hold the button (or the space bar) and talk to ${r.stall.name}.`;
   await sleep(600); if (round !== G.round) return;
   lock(false);
   await perform(r.line); if (round === G.round && !G.busy) watchSilence();
@@ -117,8 +123,8 @@ async function turn(fields) {
   let r;
   const leaving = fields.kind === 'walk';
   if (leaving) stroll();
-  try { [r] = await Promise.all([api('/api/turn', form), leaving && sleep(1700)]); }
-  catch (e) { scene.s.target = HOME; if (fields.text && !$('msg').value) $('msg').value = fields.text; $('you').textContent = ['TimeoutError', 'TypeError'].includes(e.name) ? 'Another customer interrupted. Say it again.' : e.message; lock(false); watchSilence(); return; }
+  try { [r] = await Promise.all([api(G.ulta ? '/api/ulta' : '/api/turn', form), leaving && sleep(1700)]); }
+  catch (e) { if (!G.ulta) scene.s.target = HOME; if (fields.text && !$('msg').value) $('msg').value = fields.text; $('you').textContent = ['TimeoutError', 'TypeError'].includes(e.name) ? 'Another customer interrupted. Say it again.' : e.message; lock(false); watchSilence(); return; }
   if (round !== G.round) return;
   if (r.unheard) { $('you').textContent = "Too much bazaar noise. Nobody caught that. Try again."; lock(false); watchSilence(); return; }
 
@@ -126,19 +132,22 @@ async function turn(fields) {
   if (r.joke) { memory.seen = [...memory.seen.filter((j) => j !== r.joke), r.joke].slice(-80); remember(); }
   if (r.heard) $('you').textContent = '“' + r.heard + '”';
   if (r.kind === 'walk' && !leaving) { stroll(); await sleep(1500); }
-  const lead = r.events.findLast((e) => FACES[e.id]);
+  const lead = r.events.findLast((e) => faceOf(e.id));
   const back = r.events.some((e) => e.id === 'called_back');
-  scene.react(lead ? FACES[lead.id] : 'idle', 4500);
+  scene.react(lead ? faceOf(lead.id) : 'idle', 4500);
   $('pops').replaceChildren();
   r.events.forEach((e, i) => setTimeout(() => pop(e, i), i * 550));
-  const delta = r.ask - G.ask;
+  const delta = (r.ask - G.ask) * (G.ulta ? -1 : 1); // good news sounds the same on both sides
+  G.leaving = r.leaving ?? null;
+  if (G.ulta) scene.s.sTarget = r.end === 'deal' ? 0 : r.end ? 210 : r.leaving === 'bluff' ? 46 : r.leaving ? 96 : 0;
   if (r.end === 'deal') fx.sale(); else if (r.end) fx.lose(); else if (delta > 0) fx.up(); else if (delta < 0) fx.down(); else if (lead?.id === 'insult') fx.hit();
   price(r.end === 'deal' ? r.bill.paid : r.ask); mood(r.mood);
   if (back) setTimeout(() => { scene.s.target = HOME; }, 1100);
   G.over = !!r.end; lock(G.over);
   if (r.end === 'kicked') scene.s.target = -260;
-  await perform(r.line, back || r.end === 'kicked');
+  await perform(r.line, back || r.end === 'kicked' || r.leaving);
   if (round !== G.round) return;
+  if (G.leaving && !G.busy) $('you').textContent = `${G.stall.name} is walking out. Call them back, or let them go?`;
   if (r.end) { if (r.wallet !== undefined) $('wallet').textContent = rupees(r.wallet); return showBill(r); }
   if (!G.busy) watchSilence();
 }
@@ -149,6 +158,7 @@ const make = (tag, text, cls) => { const e = document.createElement(tag); if (te
 const fillSums = (rows) => $('b-sums').replaceChildren(...rows.flatMap(([k, v], i) => { const c = i === rows.length - 1 ? 'tot' : ''; return [make('dt', k, c), make('dd', v, c)]; }));
 
 function showBill(r) {
+  if (G.ulta) return showLedger(r);
   const b = r.bill, deal = b.end === 'deal';
   G.result = r; G.trip = r.trip ?? null; G.next = r.next ?? null;
   $('b-title').textContent = deal ? HEADS[b.grade] : HEADS[b.end];
@@ -162,6 +172,31 @@ function showBill(r) {
   $('brag').textContent = r.next || r.home ? 'Quit' : 'Copy result';
   if (r.mummy && !r.home) mummySays(r.mummy, b.grade);
   open();
+}
+const LEDGER = { great: 'Master seller!', good: 'Good business', bad: 'They got a bargain', loss: 'Sold at a loss!', lost: 'They left', stormed: 'They stormed out', closed: 'Too slow' };
+const signed = (n) => (n < 0 ? '−' : '+') + rupees(Math.abs(n));
+function showLedger(r) {
+  const b = r.bill, deal = b.end === 'deal';
+  G.result = r; G.trip = r.trip ?? null; G.next = r.next ?? null;
+  $('b-title').textContent = LEDGER[deal ? b.grade : b.end];
+  $('b-sub').textContent = deal ? `${G.stall.name} bought your ${G.stall.item}.` : `You still have the ${G.stall.item}.`;
+  fillSums([['You paid', rupees(b.cost)], ['Would have paid you', rupees(b.max)], ['Sold for', deal ? rupees(b.paid) : 'Nothing'], ['Profit', deal ? signed(b.profit) : '₹0']]);
+  const item = (cls, head, e) => { const d = make('p', undefined, cls); d.append(make('b', `${head} (${signed(e.delta)}) `), e.said ? `“${e.said}”` : e.label + '.'); return d; };
+  $('b-lines').replaceChildren(...[b.best && item('ok', 'Best line', b.best), b.worst && item('bad', 'Costliest line', b.worst)].filter(Boolean));
+  $('b-tip').textContent = b.tip; $('b-tip').hidden = false; $('b-lines').hidden = false; $('b-trip').hidden = true; $('mumbox').hidden = true;
+  $('again').textContent = r.next ? `Next: ${r.next.name}` : r.home ? 'Close the shop' : 'Sell again';
+  $('brag').textContent = r.next || r.home ? 'Quit' : 'Copy result';
+  open();
+}
+function showEvening(r) {
+  const h = r.home; $('bill').close(); r.homeShown = true;
+  $('b-title').textContent = h.rank; $('b-sub').textContent = `Selling score: ${h.score} out of 100`;
+  $('b-trip').replaceChildren(...h.stops.map((s) => { const li = make('li'), c = make('canvas'), got = s.end === 'deal'; portrait(c, s.id); const v = make('span'); v.append(make('b', got ? signed(s.profit) : 'Left', got && s.profit >= 0 ? '' : 'miss')); li.append(c, make('span', s.item), v); return li; }));
+  fillSums([['Rent for the day', rupees(h.rent)], ['Your profit', signed(h.profit)]]);
+  $('b-trip').hidden = false; $('b-lines').hidden = true; $('b-tip').hidden = true; $('mumbox').hidden = false;
+  $('again').textContent = 'Open again tomorrow'; $('brag').textContent = 'Copy result';
+  h.profit >= h.rent ? fx.sale() : fx.lose();
+  mummySays(r.mummy, h.verdict === 'rich' ? 'great' : h.verdict === 'paid' ? 'good' : 'bad'); open();
 }
 function mummySays(m, grade) { $('m-hi').textContent = m.hi; $('m-en').textContent = m.en; drawMummy($('mum'), grade); setTimeout(() => $('bill').open && say(m.audio, () => {}), 700); }
 function open() { $('bubble').hidden = true; $('bill').showModal(); $('bill').scrollTop = 0; $('again').focus(); }
@@ -212,21 +247,23 @@ addEventListener('keydown', (e) => { if (isTalkKey(e)) { e.preventDefault(); if 
 addEventListener('keyup', (e) => { if (e.code === 'Space' && (rec.want || rec.on)) { e.preventDefault(); talkEnd(); } });
 addEventListener('blur', talkEnd);
 
-const home = () => { ++G.round; hush(); clearTimeout(G.quiet); G.over = true; if ($('bill').open) $('bill').close(); document.body.dataset.screen = 'title'; scene.s.title = true; };
-$('enter').onclick = () => { wake(); fx.click(); $('enter').blur(); start(); };
+const home = () => { ++G.round; hush(); clearTimeout(G.quiet); G.over = true; if ($('bill').open) $('bill').close(); document.body.dataset.screen = 'title'; scene.s.title = true; scene.stall('pappu'); };
+$('enter').onclick = () => { wake(); fx.click(); $('enter').blur(); start({ ulta: false }); };
+$('ulta').onclick = () => { wake(); fx.click(); $('ulta').blur(); start({ ulta: true }); };
 $('again').onclick = () => {
   fx.click(); $('again').blur(); const r = G.result;
-  if (r?.home && !r.homeShown) return showHome(r);
+  if (r?.home && !r.homeShown) return G.ulta ? showEvening(r) : showHome(r);
   start(G.trip ? { trip: G.trip } : { only: G.only });
 };
 for (const [id, name] of Object.entries(NAMES)) {
-  const b = make('button'), c = make('canvas'); portrait(c, id); b.append(c, make('span', name)); b.onclick = () => { wake(); fx.click(); b.blur(); start({ only: id }); }; $('pickrow').append(b);
+  const b = make('button'), c = make('canvas'); portrait(c, id); b.append(c, make('span', name)); b.onclick = () => { wake(); fx.click(); b.blur(); start({ only: id, ulta: false }); }; $('pickrow').append(b);
 }
 const wanted = new URLSearchParams(location.search).get('stall');
-if (Object.hasOwn(NAMES, wanted ?? '')) { scene.stall(wanted); $('enter').textContent = `Haggle with ${wanted === 'saree' ? 'Lakshmi Aunty' : NAMES[wanted]}`; $('enter').onclick = () => { wake(); fx.click(); start({ only: wanted }); }; }
+if (Object.hasOwn(NAMES, wanted ?? '')) { scene.stall(wanted); $('enter').textContent = `Haggle with ${wanted === 'saree' ? 'Lakshmi Aunty' : NAMES[wanted]}`; $('enter').onclick = () => { wake(); fx.click(); start({ only: wanted, ulta: false }); }; }
+if (new URLSearchParams(location.search).has('ulta')) { $('modes').prepend($('ulta')); scene.stall('pappu', true); scene.s.sx = 0; }
 $('bill').addEventListener('cancel', (e) => e.preventDefault());
-$('walk').onclick = () => { $('walk').blur(); $('you').textContent = '(You walk away…)'; turn({ kind: 'walk' }); };
-$('pay').onclick = () => { $('pay').blur(); $('you').textContent = '(You hand over the money.)'; turn({ kind: 'pay' }); };
+$('walk').onclick = () => { $('walk').blur(); $('you').textContent = G.ulta ? '(You let them go…)' : '(You walk away…)'; turn({ kind: G.ulta ? 'let' : 'walk' }); };
+$('pay').onclick = () => { $('pay').blur(); $('you').textContent = G.ulta ? '(You take their offer.)' : '(You hand over the money.)'; turn({ kind: G.ulta ? 'sell' : 'pay' }); };
 $('typed').onsubmit = (e) => { e.preventDefault(); const text = $('msg').value.trim(); if (!text || G.busy || G.over) return; $('msg').value = ''; turn({ text }); };
 $('msg').oninput = () => clearTimeout(G.quiet);
 $('mute').onclick = () => { const m = $('mute').getAttribute('aria-pressed') !== 'true'; $('mute').setAttribute('aria-pressed', m); $('mute').textContent = m ? 'Sound off' : 'Sound on'; setMuted(m); $('mute').blur(); };
@@ -234,7 +271,11 @@ $('brag').onclick = async () => {
   const r = G.result, b = r.bill;
   if (r.next || (r.home && !r.homeShown)) return home();
   let msg, url = location.origin;
-  if (r.home) {
+  if (G.ulta) {
+    url += '/?ulta';
+    const box = (s) => (s.end !== 'deal' || s.profit < 0 ? '⬛' : s.score >= 70 ? '🟩' : s.score >= 40 ? '🟨' : '🟥');
+    msg = r.home ? `Ulta Mol-Bhav: ${r.home.rank}\n${r.home.stops.map(box).join('')}\nI ran the shop and made ${signed(r.home.profit)}. Beat that:` : `I sold ${G.stall.name} a ${G.stall.item} for ${rupees(b.paid ?? 0)}. Can you do better?`;
+  } else if (r.home) {
     const box = (s) => (s.end !== 'deal' ? '⬛' : s.score >= 70 ? '🟩' : s.score >= 40 ? '🟨' : '🟥');
     msg = `Mol-Bhav: ${r.home.rank} (${r.home.score}/100)\n${r.home.stops.map(box).join('')}\nI saved ${rupees(r.home.saved)} by arguing out loud. Beat that:`;
   } else {

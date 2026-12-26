@@ -82,3 +82,9 @@ dd { text-align:right; } .tot { font-size:31px; }
 dialog { overflow:auto; }
 @media (max-width:520px) { #pickrow { gap:7px; } #pickrow button, #pickrow canvas { width:62px; } #pickrow canvas { height:68px; } #hud { gap:7px; } .chip { padding:8px 9px; font-size:19px; } .chip span:first-child:not(:last-child) { display:none; } }
 @media (max-height:600px) { #title { gap:10px; } #title h1 { font-size:80px; } #picks > span { display:none; } }
+
+#modes { justify-content:center; } #modes button { flex:none; } .big.alt { background:var(--teal); color:var(--cream); } #picks b { color:var(--gold); }
+body[data-mode=ulta] #walk:not(:disabled) { background:var(--pink); animation:nudge .5s steps(2) infinite; }
+@keyframes nudge { 50% { transform:translateX(3px); } }
+@media (max-width:420px) { #modes button { font-size:24px; padding-inline:16px; } }
+@media (prefers-reduced-motion:reduce) { body[data-mode=ulta] #walk:not(:disabled) { animation:none; } }

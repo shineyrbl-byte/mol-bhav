@@ -17,7 +17,7 @@
   <section id="stage">
     <canvas id="scene" aria-label="A shopkeeper at a stall in a Delhi bazaar"></canvas>
     <div id="hud" class="game-only">
-      <div class="chip"><span>Wallet</span><b id="wallet">₹2,000</b></div>
+      <div class="chip"><span id="wname">Wallet</span><b id="wallet">₹2,000</b></div>
       <div class="chip" id="stopchip"><span id="stop">1 of 5</span></div>
       <div class="chip" id="patience"><span>Patience</span><i><u></u></i></div>
       <button id="mute" class="chip" aria-pressed="false">Sound on</button>
@@ -29,9 +29,9 @@
     <div id="title" class="title-only">
       <h1>Mol-Bhav</h1>
       <p>Mummy gave you ₹2,000 and a list. Haggle out loud. Anything you say can and will be used against your wallet.</p>
-      <button id="enter" class="big">Go shopping</button>
+      <div class="row" id="modes"><button id="enter" class="big">Go shopping</button><button id="ulta" class="big alt">Run the shop</button></div>
       <small id="note">Talk in Hindi, English, বাংলা, தமிழ், తెలుగు, मराठी, ગુજરાતી, ಕನ್ನಡ, മലയാളം, ਪੰਜਾਬੀ or ଓଡ଼ିଆ. They answer in your language. You can type too.</small>
-      <div id="picks"><span>In a hurry? Haggle at just one stall:</span><div id="pickrow"></div></div>
+      <div id="picks"><span><b>Run the shop</b> and these five come to haggle with you. Or visit just one of them:</span><div id="pickrow"></div></div>
     </div>
   </section>
   <footer class="game-only">
@@ -39,7 +39,7 @@
     <div id="controls">
       <button id="walk">Walk away</button>
       <button id="mic" class="big"><span>Hold to talk</span></button>
-      <button id="pay">Pay <b id="payp">₹1200</b></button>
+      <button id="pay"><span id="payw">Pay</span> <b id="payp">₹1200</b></button>
     </div>
     <form id="typed"><input id="msg" maxlength="160" autocomplete="off" placeholder="or type: bhaiya, 400 mein de do" aria-label="Type what you say"><button>Say it</button></form>
   </footer>

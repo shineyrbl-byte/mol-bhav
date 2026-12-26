@@ -17,13 +17,14 @@ export const LOOK = {
     skin: '#b98257', skin2: '#93623e', hair: '#d9d2dc', top: '#2f3557', side: '#2f3557', side2: '#22273f', sleeve: '#e6dccb', stache: 2, beard: 1, monocle: 1, stacheC: '#d9d2dc' },
   auto: { sign: 'BITTU AUTO', awning: ['#ffc53d', '#d99a1e'], back: '#1d2a2a', sky: ['#0d0e2b', '#121435', '#181a40', '#20204c', '#2a2858', '#353064', '#423a70'], town: ['#171634', '#272548'], sun: '#fffbe6',
     skin: '#b07146', skin2: '#8a5431', hair: '#17111b', top: '#b8935a', side: '#a37f49', side2: '#86673a', sleeve: '#a37f49', stache: 1, shades: 1, scarf: '#f0476f' },
+  shop: { sign: 'AAPKI DUKAAN', awning: ['#f0476f', '#c9285a'], back: '#3b2a4d', sky: ['#3f6fb0', '#5a86bd', '#7da0c6', '#a5bccb', '#d3d3c0', '#f2d9a0', '#fbcb7f'], town: ['#75708f', '#8b85a0'], sun: '#fff6d0' },
 };
 
 export function createScene(canvas, still = false) {
   const g = canvas.getContext('2d', { alpha: false });
   let W = 320, H = 180, cx = 160, oy = 0, t = 0;
-  const S = { face: 'idle', faceUntil: 0, talk: 0, price: 1200, shown: 1200, tagShake: 0, player: -56, target: -56, facing: 1, title: true, shake: 0, cow: null, mood: 60, stall: 'pappu' };
-  let L = LOOK.pappu;
+  const S = { face: 'idle', faceUntil: 0, talk: 0, price: 1200, shown: 1200, tagShake: 0, player: -56, target: -56, facing: 1, title: true, shake: 0, cow: null, mood: 60, stall: 'pappu', shop: false, sx: 0, sTarget: 0 };
+  let L = LOOK.pappu, P = LOOK.pappu;
   const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x + cx), Math.round(y + oy), w, h); };
   // Rounded pixel block with an outline
   const B = (x, y, w, h, c, o = C.ink) => { R(x, y - 1, w, h + 2, o); R(x - 1, y, w + 2, h, o); R(x, y, w, h, c); };
@@ -105,6 +106,18 @@ export function createScene(canvas, still = false) {
       R(58, 72, 9, 10, '#fff'); R(67, 74, 2, 5, '#fff'); text('I', 59, 74, C.ink); R(63, 75, 3, 3, C.pink); R(74, 64, 8, 18, '#6b7f6a'); R(72, 80, 12, 2, '#55664f'); R(76, 60, 4, 4, '#6b7f6a');
       for (let i = 0; i < 3; i++) { const p = (t / 3 + i * 40) % 90; R(-40 + i * 40 + Math.sin(p / 8) * 6, 115 - p * 0.7, 2, 2, '#fff3'); }
     },
+    shop() {
+      shelf(-84, 80, 44); shelf(-84, 107, 44); shelf(38, 80, 46); shelf(38, 107, 46);
+      // umbrella, tiffin, mirror, clock, horn: one for each visitor
+      R(-79, 64, 14, 3, '#2a2a38'); R(-77, 61, 10, 3, '#2a2a38'); R(-73, 58, 2, 3, '#2a2a38'); R(-73, 67, 2, 11, C.wood3); R(-73, 78, 5, 2, C.wood3);
+      for (let i = 0; i < 3; i++) R(-59, 65 + i * 5, 12, 4, i % 2 ? '#b9c7d1' : '#dce6ec'); R(-57, 61, 8, 4, '#8fa1ae'); R(-60, 65, 1, 14, '#8fa1ae'); R(-47, 65, 1, 14, '#8fa1ae');
+      B(-80, 86, 13, 20, '#a9dbe8', C.gold); R(-78, 88, 2, 10, '#fff9'); R(-74, 88, 1, 6, '#fff9');
+      [['#e0303f', 0], ['#ffc53d', 8], ['#12908a', 16]].forEach(([c, d]) => { R(-60 + d, 97, 6, 10, c); R(-59 + d, 94, 4, 3, C.white); });
+      B(43, 65, 14, 14, C.wood3); R(45, 67, 10, 10, C.white); R(50, 68, 1, 5, C.ink); R(50, 72, 1 + Math.floor(t / 14) % 3, 1, C.ink);
+      R(66, 70, 9, 5, C.gold); R(75, 67, 4, 11, C.gold); R(79, 65, 2, 15, '#d99a1e'); B(61, 69, 5, 7, C.ink);
+      for (let i = 0; i < 4; i++) R(42 + i * 10, 98 - (i % 2) * 3, 8, 9 + (i % 2) * 3, ['#c77dff', '#ff8a2b', '#5fb6e8', '#8cc63f'][i]);
+      for (let i = 0; i < 22; i++) R(-86 + i * 8, 53 + (i % 2) * 2, 4, 4, i % 2 ? '#ff9d1f' : '#ffd23d');
+    },
     auto() {
       R(-84, 62, 168, 58, '#253536'); R(-70, 96, 140, 24, '#7a1737'); R(-70, 96, 140, 3, '#a02345'); for (let i = 0; i < 8; i++) R(-62 + i * 18, 102, 1, 16, '#0004');
       // family photo of the auto itself, lemon and chillies
@@ -147,27 +160,28 @@ export function createScene(canvas, still = false) {
   }
   function seller(now) {
     const f = now < S.faceUntil ? S.face : S.mood < 22 ? 'angry' : 'idle';
+    const go = S.sTarget - S.sx, walking = Math.abs(go) > 1; if (walking) S.sx += Math.sign(go) * Math.min(3.4, Math.abs(go));
     const breathe = Math.floor(t / 10) % 2, jump = f === 'shock' || f === 'greedy' ? -Math.abs(Math.round(Math.sin(t / 1.6) * 2)) : 0;
-    const lean = f === 'shout' ? 5 : 0, y = breathe * 0.6 + jump;
-    const skin = f === 'angry' ? '#cf5b3d' : L.skin, x = lean;
+    const lean = f === 'shout' ? 5 : 0, y = breathe * 0.6 + jump - (walking ? Math.floor(t / 2) % 2 * 2 : 0);
+    const skin = f === 'angry' ? '#cf5b3d' : P.skin, x = lean + Math.round(S.sx);
     // body
-    B(x - 19, 89 + y, 38, 32, L.top); R(x - 19, 89 + y, 12, 32, L.side); R(x + 7, 89 + y, 12, 32, L.side); R(x - 9, 89 + y, 2, 32, L.side2); R(x + 7, 89 + y, 2, 32, L.side2);
-    if (!L.aunty) { R(x, 94 + y, 1, 20, L.side2); for (let i = 0; i < 3; i++) R(x - 1, 97 + i * 6 + y, 2, 2, C.gold); }
-    R(x - 6, 86 + y, 12, 6, L.skin2);
-    if (L.chain || L.aunty) for (let i = 0; i < 5; i++) R(x - 6 + i * 3, 91 + y + [0, 2, 3, 2, 0][i], 2, 2, C.gold);
-    if (L.scarf) { R(x - 10, 88 + y, 20, 5, L.scarf); R(x - 9, 92 + y, 6, 15, L.scarf); R(x + 4, 92 + y, 6, 11, L.scarf); for (let i = 0; i < 4; i++) { R(x - 9, 94 + i * 4 + y, 6, 1, '#fff9'); if (i < 3) R(x + 4, 94 + i * 4 + y, 6, 1, '#fff9'); } }
-    if (L.aunty) { for (let i = 0; i < 14; i++) { R(x - 19 + i * 2, 89 + i * 2 + y, 11, 4, '#0f7a5a'); R(x - 9 + i * 2, 89 + i * 2 + y, 2, 4, C.gold); } R(x + 7, 89 + y, 12, 10, '#d9a127'); }
+    B(x - 19, 89 + y, 38, 32, P.top); R(x - 19, 89 + y, 12, 32, P.side); R(x + 7, 89 + y, 12, 32, P.side); R(x - 9, 89 + y, 2, 32, P.side2); R(x + 7, 89 + y, 2, 32, P.side2);
+    if (!P.aunty) { R(x, 94 + y, 1, 20, P.side2); for (let i = 0; i < 3; i++) R(x - 1, 97 + i * 6 + y, 2, 2, C.gold); }
+    R(x - 6, 86 + y, 12, 6, P.skin2);
+    if (P.chain || P.aunty) for (let i = 0; i < 5; i++) R(x - 6 + i * 3, 91 + y + [0, 2, 3, 2, 0][i], 2, 2, C.gold);
+    if (P.scarf) { R(x - 10, 88 + y, 20, 5, P.scarf); R(x - 9, 92 + y, 6, 15, P.scarf); R(x + 4, 92 + y, 6, 11, P.scarf); for (let i = 0; i < 4; i++) { R(x - 9, 94 + i * 4 + y, 6, 1, '#fff9'); if (i < 3) R(x + 4, 94 + i * 4 + y, 6, 1, '#fff9'); } }
+    if (P.aunty) { for (let i = 0; i < 14; i++) { R(x - 19 + i * 2, 89 + i * 2 + y, 11, 4, '#0f7a5a'); R(x - 9 + i * 2, 89 + i * 2 + y, 2, 4, C.gold); } R(x + 7, 89 + y, 12, 10, '#d9a127'); }
     // head
-    if (L.aunty) { B(x + 8, 50 + y, 14, 13, L.hair); for (let i = 0; i < 5; i++) R(x + 7 + i * 3, 61 + y - (i % 2), 3, 3, i % 2 ? '#fff' : '#ffb347'); }
-    B(x - 14, 61 + y, 28, 26, skin); R(x - 13, 85 + y, 26, 2, L.skin2);
+    if (P.aunty) { B(x + 8, 50 + y, 14, 13, P.hair); for (let i = 0; i < 5; i++) R(x + 7 + i * 3, 61 + y - (i % 2), 3, 3, i % 2 ? '#fff' : '#ffb347'); }
+    B(x - 14, 61 + y, 28, 26, skin); R(x - 13, 85 + y, 26, 2, P.skin2);
     B(x - 18, 71 + y, 3, 7, skin); B(x + 15, 71 + y, 3, 7, skin);
-    if (L.aunty) { R(x - 18, 78 + y, 3, 4, C.gold); R(x + 15, 78 + y, 3, 4, C.gold); }
-    R(x - 15, 57 + y, 30, 7, L.hair); R(x - 12, 55 + y, 22, 2, L.hair); R(x - 15, 64 + y, 3, 7, L.hair); R(x + 12, 64 + y, 3, 7, L.hair); R(x - 10, 57 + y, 9, 1, '#fff2');
-    if (L.aunty) { R(x - 12, 64 + y, 9, 2, L.hair); R(x + 3, 64 + y, 9, 2, L.hair); R(x - 1, 55 + y, 2, 6, '#c9285a'); } else R(x + 3, 64 + y, 9, 2, L.hair);
-    if (L.cap) { B(x - 13, 51 + y, 26, 9, L.cap); R(x - 13, 57 + y, 26, 3, C.shade); }
-    if (L.shades) { B(x - 12, 58 + y, 10, 5, '#23232e'); B(x + 2, 58 + y, 10, 5, '#23232e'); R(x - 2, 59 + y, 4, 1, C.ink); R(x - 10, 59 + y, 3, 1, '#8196f8'); R(x + 4, 59 + y, 3, 1, '#8196f8'); }
-    if (L.tilak) L.aunty ? R(x - 1, 67 + y, 3, 3, L.tilak) : R(x - 1, 63 + y, 2, 5, L.tilak);
-    if (L.beard) { R(x - 13, 80 + y, 26, 8, L.hair); R(x - 9, 88 + y, 18, 5, L.hair); R(x - 5, 93 + y, 10, 4, L.hair); }
+    if (P.aunty) { R(x - 18, 78 + y, 3, 4, C.gold); R(x + 15, 78 + y, 3, 4, C.gold); }
+    R(x - 15, 57 + y, 30, 7, P.hair); R(x - 12, 55 + y, 22, 2, P.hair); R(x - 15, 64 + y, 3, 7, P.hair); R(x + 12, 64 + y, 3, 7, P.hair); R(x - 10, 57 + y, 9, 1, '#fff2');
+    if (P.aunty) { R(x - 12, 64 + y, 9, 2, P.hair); R(x + 3, 64 + y, 9, 2, P.hair); R(x - 1, 55 + y, 2, 6, '#c9285a'); } else R(x + 3, 64 + y, 9, 2, P.hair);
+    if (P.cap) { B(x - 13, 51 + y, 26, 9, P.cap); R(x - 13, 57 + y, 26, 3, C.shade); }
+    if (P.shades) { B(x - 12, 58 + y, 10, 5, '#23232e'); B(x + 2, 58 + y, 10, 5, '#23232e'); R(x - 2, 59 + y, 4, 1, C.ink); R(x - 10, 59 + y, 3, 1, '#8196f8'); R(x + 4, 59 + y, 3, 1, '#8196f8'); }
+    if (P.tilak) P.aunty ? R(x - 1, 67 + y, 3, 3, P.tilak) : R(x - 1, 63 + y, 2, 5, P.tilak);
+    if (P.beard) { R(x - 13, 80 + y, 26, 8, P.hair); R(x - 9, 88 + y, 18, 5, P.hair); R(x - 5, 93 + y, 10, 4, P.hair); }
     // eyes
     const blink = t % 47 < 2 && f === 'idle', look = S.player > 40 ? 1 : S.player < -30 ? -1 : 0;
     const eye = (ex, d) => {
@@ -176,24 +190,24 @@ export function createScene(canvas, still = false) {
       const big = f === 'shock' || f === 'hurt' || f === 'shout';
       R(ex, 71 + y - big, 7, 5 + big * 2, '#fff'); R(ex + 2 + look, 72 + y, big ? 2 : 3, big ? 2 : 3, C.ink);
       const by = f === 'angry' ? (d < 0 ? [67, 68, 69] : [69, 68, 67]) : f === 'hurt' || f === 'sweat' ? (d < 0 ? [69, 68, 67] : [67, 68, 69]) : big ? [66, 65, 66] : [68, 67, 68];
-      by.forEach((v, i) => R(ex + i * 3 - 1, v + y, 3, 2, L.hair === '#d9d2dc' ? '#8d8494' : L.hair));
+      by.forEach((v, i) => R(ex + i * 3 - 1, v + y, 3, 2, P.hair === '#d9d2dc' ? '#8d8494' : P.hair));
     };
     eye(x - 10, -1); eye(x + 3, 1);
-    R(x - 1, 74 + y, 3, 5, L.skin2); if (L.aunty) R(x + 2, 77 + y, 1, 1, C.gold);
-    if (L.monocle) { R(x + 2, 69 + y, 9, 1, C.gold); R(x + 2, 77 + y, 9, 1, C.gold); R(x + 1, 70 + y, 1, 7, C.gold); R(x + 11, 70 + y, 1, 7, C.gold); for (let i = 0; i < 6; i++) R(x + 11 + (i % 2), 78 + i * 2 + y, 1, 2, C.gold); }
-    if (L.aunty && f !== 'greedy') { for (const g of [x - 11, x + 2]) { R(g, 69 + y, 9, 1, C.ink); R(g, 77 + y, 9, 1, C.ink); R(g, 69 + y, 1, 8, C.ink); R(g + 9, 69 + y, 1, 9, C.ink); } R(x - 2, 72 + y, 4, 1, C.ink); }
+    R(x - 1, 74 + y, 3, 5, P.skin2); if (P.aunty) R(x + 2, 77 + y, 1, 1, C.gold);
+    if (P.monocle) { R(x + 2, 69 + y, 9, 1, C.gold); R(x + 2, 77 + y, 9, 1, C.gold); R(x + 1, 70 + y, 1, 7, C.gold); R(x + 11, 70 + y, 1, 7, C.gold); for (let i = 0; i < 6; i++) R(x + 11 + (i % 2), 78 + i * 2 + y, 1, 2, C.gold); }
+    if (P.aunty && f !== 'greedy') { for (const g of [x - 11, x + 2]) { R(g, 69 + y, 9, 1, C.ink); R(g, 77 + y, 9, 1, C.ink); R(g, 69 + y, 1, 8, C.ink); R(g + 9, 69 + y, 1, 9, C.ink); } R(x - 2, 72 + y, 4, 1, C.ink); }
     if (f === 'blush') { R(x - 13, 77 + y, 5, 3, '#ff7f8e'); R(x + 8, 77 + y, 5, 3, '#ff7f8e'); }
     // mouth then moustache
     const o = Math.max(S.talk > 0.05 ? Math.min(5, 1 + Math.round(S.talk * 12)) : 0, f === 'shock' ? 3 : 0);
     if (o) { R(x - 4, 82 + y, 8, o, '#4d0f24'); R(x - 3, 82 + y, 6, 1, '#fff'); } else R(x - 3, 83 + y, 6, 1, f === 'hurt' || f === 'angry' ? '#4d0f24' : '#7a2e28');
-    const m = L.stacheC ?? L.hair;
-    if (L.stache) R(x - (L.stache > 1 ? 9 : 6), 79 + y, L.stache > 1 ? 18 : 12, L.stache > 1 ? 3 : 2, m);
-    if (L.stache > 2) { R(x - 11, 78 + y, 3, 2, m); R(x + 8, 78 + y, 3, 2, m); R(x - 12, 76 + y, 2, 2, m); R(x + 10, 76 + y, 2, 2, m); }
-    if (L.aunty && !o) R(x - 3, 82 + y, 6, 2, '#a02345');
+    const m = P.stacheC ?? P.hair;
+    if (P.stache) R(x - (P.stache > 1 ? 9 : 6), 79 + y, P.stache > 1 ? 18 : 12, P.stache > 1 ? 3 : 2, m);
+    if (P.stache > 2) { R(x - 11, 78 + y, 3, 2, m); R(x + 8, 78 + y, 3, 2, m); R(x - 12, 76 + y, 2, 2, m); R(x + 10, 76 + y, 2, 2, m); }
+    if (P.aunty && !o) R(x - 3, 82 + y, 6, 2, '#a02345');
     if (f === 'sweat') for (let i = 0; i < 3; i++) R(x + [-16, 17, 15][i], 60 + ((t + i * 6) % 16) + y, 2, 3, '#7fd8ff');
     if (f === 'angry') for (let i = 0; i < 2; i++) { const p = (t + i * 4) % 10; R(x + (i ? 19 + p / 2 : -23 - p / 2), 66 - p + y, 4, 3, '#fff9'); }
     // arms
-    const arm = (sx, hx, hy) => { const n = 6; for (let i = 0; i <= n; i++) R(sx + (hx - sx) * i / n - 4, 94 + (hy - 94) * i / n + y - 1, 9, 9, C.ink); for (let i = 0; i <= n; i++) R(sx + (hx - sx) * i / n - 3, 94 + (hy - 94) * i / n + y, 7, 7, L.sleeve); B(hx - 3, hy + y, 7, 6, skin); if (L.aunty) R(hx - 3, hy + y, 7, 1, C.gold); };
+    const arm = (sx, hx, hy) => { const n = 6; for (let i = 0; i <= n; i++) R(sx + (hx - sx) * i / n - 4, 94 + (hy - 94) * i / n + y - 1, 9, 9, C.ink); for (let i = 0; i <= n; i++) R(sx + (hx - sx) * i / n - 3, 94 + (hy - 94) * i / n + y, 7, 7, P.sleeve); B(hx - 3, hy + y, 7, 6, skin); if (P.aunty) R(hx - 3, hy + y, 7, 1, C.gold); };
     const w = Math.round(Math.sin(t / 2) * 4);
     if (f === 'shock') { arm(x - 21, x - 18, 78); arm(x + 21, x + 18, 78); }
     else if (f === 'hurt' || f === 'cry') { arm(x - 21, x - 24, 113); arm(x + 21, x + 6, 98); }
@@ -227,14 +241,15 @@ export function createScene(canvas, still = false) {
 
   function draw(now) {
     t++; S.shakeX = S.shake > 0 ? (S.shake-- % 2 ? 2 : -2) : 0; g.setTransform(1, 0, 0, 1, S.shakeX, 0);
-    sky(); kite(); ground(); walkers(); sideStalls(); stallBack(); seller(now); counter(); tag(); stallFront(); cow(); if (!S.title) player();
+    sky(); kite(); ground(); walkers(); sideStalls(); stallBack(); seller(now); counter(); tag(); stallFront(); cow(); if (!S.title && !S.shop) player();
   }
   if (still) { canvas.width = W; canvas.height = H; }
   else { resize(); addEventListener('resize', resize); new ResizeObserver(resize).observe(canvas); }
   let last = 0; const loop = (n) => { if (n - last > 66) { last = n; draw(performance.now()); } requestAnimationFrame(loop); }; if (!still) requestAnimationFrame(loop);
   return {
     s: S,
-    stall(id) { S.stall = id; L = LOOK[id]; S.faceUntil = 0; S.shown = S.price; },
+    // shop: the same person, standing in your shop instead of theirs
+    stall(id, shop = false) { S.shop = shop; S.stall = shop ? 'shop' : id; P = LOOK[id]; L = LOOK[S.stall]; S.sx = shop ? 190 : 0; S.sTarget = 0; S.faceUntil = 0; S.shown = S.price; },
     react(face, ms = 3800) { S.face = face; S.faceUntil = performance.now() + ms; if (face === 'shock' || face === 'angry') S.shake = 6; },
     portrait(to) { t = 10; S.mood = 80; R(-20, 40, 40, 60, L.awning[0]); seller(0); to.width = 40; to.height = 44; to.getContext('2d').drawImage(canvas, cx - 20, 50, 40, 44, 0, 0, 40, 44); },
     // Stage position (in %) of a point in scene coordinates
