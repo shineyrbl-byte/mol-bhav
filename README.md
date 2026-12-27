@@ -24,6 +24,12 @@ Now you stand behind the counter, and the same five sellers come back as custome
 
 [Open the shop](https://mol-bhav-two.vercel.app/?ulta)
 
+## Deal of the day
+
+Every day one seller has one special problem: rain is coming, the power is out, or a monkey has taken the calculator. It is the same for everybody until midnight in India. Notice the problem and use it. The list is in `lib/daily.js`.
+
+[Today's deal](https://mol-bhav-two.vercel.app/?today)
+
 ## Ten Indian languages
 
 Hindi, Bengali, Tamil, Telugu, Marathi, Gujarati, Kannada, Malayalam, Punjabi and Odia. Just start talking: Saaras hears which language it is, and the seller answers in it, in the right script and in the same voice. Switch in the middle of a haggle and the seller switches too. `lib/langs.js` holds the languages.
@@ -37,7 +43,7 @@ Hindi, Bengali, Tamil, Telugu, Marathi, Gujarati, Kannada, Malayalam, Punjabi an
 | Writes the seller's comeback in character | Sarvam 105B (conversations) |
 | Performs it | Bulbul v4 Flash |
 
-The AI never sets the price. `lib/engine.js` does, with plain rules, so nobody can talk the model into selling for ₹1. A line that quotes the wrong price is corrected or replaced before you hear it. The secret lowest price travels encrypted, so it can't be read in the browser.
+The AI never sets the price. `lib/engine.js` does, with plain rules, so nobody can talk the model into selling for ₹1. A line that quotes the wrong price is corrected or replaced before you hear it. Jokes follow what you said: a question gets its answer, and a complaint about the stitching gets a joke about the stitching (`lib/about.js`). The secret lowest price travels encrypted, so it can't be read in the browser.
 
 ## Run it
 

@@ -1,4 +1,5 @@
-import { STALLS, MUMMY } from '../lib/stalls.js';
+import { MUMMY } from '../lib/stalls.js';
+import { stallOn } from '../lib/daily.js';
 import { play, bill } from '../lib/engine.js';
 import { addStop, nextStall, homecoming } from '../lib/trip.js';
 import { seal, open } from '../lib/seal.js';
@@ -13,7 +14,7 @@ export const POST = handle(async (request) => {
   const form = await request.formData();
   const prev = open('game', form.get('state'));
   if (prev.end) throw Object.assign(new Error('This game is over.'), { status: 400 });
-  const stall = STALLS[prev.stall];
+  const stall = stallOn(prev.stall, prev.trip.day);
   const kind = form.get('kind');
   let move = { kind: ['silence', 'walk', 'pay'].includes(kind) ? kind : 'say', said: '' };
 

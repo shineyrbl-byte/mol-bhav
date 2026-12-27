@@ -16,6 +16,7 @@
 <main>
   <section id="stage">
     <canvas id="scene" aria-label="A shopkeeper at a stall in a Delhi bazaar"></canvas>
+    <div id="weather" class="game-only" aria-hidden="true"></div>
     <div id="hud" class="game-only">
       <div class="chip"><span id="wname">Wallet</span><b id="wallet">₹2,000</b></div>
       <div class="chip" id="stopchip"><span id="stop">1 of 5</span></div>
@@ -30,6 +31,7 @@
       <h1>Mol-Bhav</h1>
       <p>Mummy gave you ₹2,000 and a list. Haggle out loud. Anything you say can and will be used against your wallet.</p>
       <div class="row" id="modes"><button id="enter" class="big">Go shopping</button><button id="ulta" class="big alt">Run the shop</button></div>
+      <button id="today" hidden><b>Deal of the day</b><span id="today-say"></span></button>
       <small id="note">Talk in Hindi, English, বাংলা, தமிழ், తెలుగు, मराठी, ગુજરાતી, ಕನ್ನಡ, മലയാളം, ਪੰਜਾਬੀ or ଓଡ଼ିଆ. They answer in your language. You can type too.</small>
       <div id="picks"><span><b>Run the shop</b> and these five come to haggle with you. Or visit just one of them:</span><div id="pickrow"></div></div>
     </div>

@@ -5,10 +5,10 @@ const $ = (id) => document.getElementById(id);
 const scene = createScene($('scene'));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const rupees = (n) => '₹' + n.toLocaleString('en-IN');
-const G = { state: null, ask: 1200, busy: true, over: true, quiet: null, silences: 0, round: 0, result: null, trip: null, stall: null, only: null, next: null, ulta: false, leaving: null };
+const G = { state: null, ask: 1200, busy: true, over: true, quiet: null, silences: 0, round: 0, result: null, trip: null, stall: null, only: null, next: null, ulta: false, daily: false, today: null, leaving: null };
 const HOME = -56;
 
-const FACES = { love: 'greedy', urgent: 'greedy', flaw: 'hurt', compare: 'hurt', flatter: 'blush', sob: 'cry', rude: 'angry', insult: 'shock', offer: 'shock', silence: 'sweat', bored: 'angry', called_back: 'shout', let_go: 'angry', kicked: 'angry', closed: 'angry', deal: 'cry', dhaniya: 'shock', hero: 'blush', tamil: 'blush', fake: 'sweat', meter: 'sweat', broke: 'shock',
+const FACES = { love: 'greedy', urgent: 'greedy', flaw: 'hurt', compare: 'hurt', flatter: 'blush', sob: 'cry', rude: 'angry', insult: 'shock', offer: 'shock', silence: 'sweat', bored: 'angry', called_back: 'shout', let_go: 'angry', kicked: 'angry', closed: 'angry', deal: 'cry', dhaniya: 'shock', hero: 'blush', tamil: 'blush', fake: 'sweat', meter: 'sweat', today: 'sweat', broke: 'shock',
   praise: 'idle', scarce: 'sweat', gift: 'greedy', firm: 'hurt', desperate: 'greedy', price: 'shock', big_drop: 'greedy', begged: 'greedy', saved: 'blush', came_back: 'sweat', stormed: 'angry', lost: 'angry', tomato: 'cry', son: 'cry', story: 'shock', loud: 'greedy' };
 // In your own shop the customer enjoys what a seller would hate.
 const faceOf = (id) => (G.ulta && id === 'flaw' ? 'greedy' : FACES[id]);
@@ -84,10 +84,10 @@ const remember = () => { try { localStorage.setItem('molbhav', JSON.stringify(me
 const NAMES = { sabzi: 'Ramu', pappu: 'Pappu', saree: 'Aunty', antique: 'Chandu', auto: 'Bittu' };
 
 // only: a single stall. trip: the sealed trip so far, to walk on to the next stall.
-async function start({ only = null, trip = null, ulta = G.ulta } = {}) {
+async function start({ only = null, trip = null, ulta = G.ulta, daily = false } = {}) {
   const round = ++G.round, moving = document.body.dataset.screen === 'game';
   hush(); if ($('bill').open) $('bill').close();
-  G.ulta = ulta; document.body.dataset.mode = ulta ? 'ulta' : 'shop';
+  G.ulta = ulta; G.daily = daily; G.today = null; document.body.dataset.day = ''; document.body.dataset.mode = ulta ? 'ulta' : 'shop';
   $('wname').textContent = ulta ? 'Profit' : 'Wallet'; $('walk').textContent = ulta ? 'Let them go' : 'Walk away'; $('payw').textContent = ulta ? 'Sell for' : 'Pay';
   $('msg').placeholder = ulta ? 'or type: ek hi bacha hai, 500 lagega' : 'or type: bhaiya, 400 mein de do';
   Object.assign(G, { leaving: null, silences: 0, over: true, result: null, trip: null, next: null }); if (!trip) G.only = only;
@@ -95,7 +95,7 @@ async function start({ only = null, trip = null, ulta = G.ulta } = {}) {
   const w = $('wipe'); w.classList.remove('go'); void w.offsetWidth; w.classList.add('go');
   if (moving) { if (!ulta) scene.s.target = 260; for (let i = 0; i < 5; i++) setTimeout(fx.step, i * 130); }
   let r;
-  try { [r] = await Promise.all([api(ulta ? '/api/ulta' : '/api/start', JSON.stringify({ ...(trip ? { trip } : { stall: only }), ...memory })), sleep(520)]); }
+  try { [r] = await Promise.all([api(ulta ? '/api/ulta' : '/api/start', JSON.stringify({ ...(trip ? { trip } : { stall: only, daily }), seen: memory.seen, greeted: memory.greeted })), sleep(520)]); }
   catch (e) {
     if (round !== G.round) return;
     if (trip) { G.trip = trip; $('b-tip').textContent = e.message; $('bill').showModal(); return; }
@@ -106,8 +106,9 @@ async function start({ only = null, trip = null, ulta = G.ulta } = {}) {
   Object.assign(scene.s, { title: false, player: -190, target: HOME, price: r.ask });
   scene.stall(r.stall.id, ulta); scene.s.shown = r.ask;
   memory.greeted = r.line.hi; remember();
+  G.today = r.today ?? null; document.body.dataset.day = r.today?.kind ?? '';
   G.state = r.state; G.stall = r.stall; G.over = false; price(r.ask); mood(r.mood);
-  $('wallet').textContent = rupees(r.wallet); $('stop').textContent = r.solo ? (ulta ? 'One customer' : 'One stall') : `${r.stop} of ${r.stops}`;
+  $('wallet').textContent = rupees(r.wallet); $('stop').textContent = r.today ? `Today: ${r.today.name}` : r.solo ? (ulta ? 'One customer' : 'One stall') : `${r.stop} of ${r.stops}`;
   $('c-item').textContent = ulta ? `${r.stall.name} wants your ${r.stall.item}. You paid ₹${r.stall.cost}.` : `On the list: ${r.stall.item}`; $('c-hint').textContent = r.stall.hint; $('card').hidden = false;
   $('you').textContent = ulta ? `Name your price and sell it! Hold the button (or the space bar) and talk to ${r.stall.name}.` : `Hold the button (or the space bar) and talk to ${r.stall.name}.`;
   await sleep(600); if (round !== G.round) return;
@@ -167,6 +168,11 @@ function showBill(r) {
   const item = (cls, head, e) => { const d = make('p', undefined, cls); d.append(make('b', `${head} (${e.delta > 0 ? '+' : '−'}${rupees(Math.abs(e.delta))}) `), e.said ? `“${e.said}”` : e.label + '.'); return d; };
   $('b-lines').replaceChildren(...[b.worst && item('bad', 'Costliest line', b.worst), b.best && item('ok', 'Best move', b.best)].filter(Boolean));
   $('b-tip').textContent = b.tip; $('b-tip').hidden = false; $('b-lines').hidden = false; $('b-trip').hidden = true;
+  if (G.today) {
+    const old = memory.day?.key === G.today.day ? memory.day.best : null, best = deal ? Math.min(b.paid, old ?? b.paid) : old;
+    if (best) { memory.day = { key: G.today.day, best }; remember(); }
+    $('b-sub').textContent += best ? (deal && old && b.paid < old ? ` A new best for today! It was ${rupees(old)}.` : ` Your best today: ${rupees(best)}.`) : ' You can try again until midnight.';
+  }
   $('mumbox').hidden = !!r.next || !!r.home;
   $('again').textContent = r.next ? `Next: ${r.next.name}` : r.home ? 'Go home to Mummy' : 'Haggle again';
   $('brag').textContent = r.next || r.home ? 'Quit' : 'Copy result';
@@ -253,7 +259,7 @@ $('ulta').onclick = () => { wake(); fx.click(); $('ulta').blur(); start({ ulta: 
 $('again').onclick = () => {
   fx.click(); $('again').blur(); const r = G.result;
   if (r?.home && !r.homeShown) return G.ulta ? showEvening(r) : showHome(r);
-  start(G.trip ? { trip: G.trip } : { only: G.only });
+  start(G.trip ? { trip: G.trip } : { only: G.only, daily: G.daily });
 };
 for (const [id, name] of Object.entries(NAMES)) {
   const b = make('button'), c = make('canvas'); portrait(c, id); b.append(c, make('span', name)); b.onclick = () => { wake(); fx.click(); b.blur(); start({ only: id, ulta: false }); }; $('pickrow').append(b);
@@ -261,6 +267,13 @@ for (const [id, name] of Object.entries(NAMES)) {
 const wanted = new URLSearchParams(location.search).get('stall');
 if (Object.hasOwn(NAMES, wanted ?? '')) { scene.stall(wanted); $('enter').textContent = `Haggle with ${wanted === 'saree' ? 'Lakshmi Aunty' : NAMES[wanted]}`; $('enter').onclick = () => { wake(); fx.click(); start({ only: wanted, ulta: false }); }; }
 if (new URLSearchParams(location.search).has('ulta')) { $('modes').prepend($('ulta')); scene.stall('pappu', true); scene.s.sx = 0; }
+// The deal of the day: the same seller and the same trouble for everybody.
+fetch('/api/start').then((r) => (r.ok ? r.json() : null)).then((t) => {
+  if (!t) return;
+  $('today-say').textContent = `${t.name} at ${t.seller}'s stall`; $('today').hidden = false;
+  if (new URLSearchParams(location.search).has('today')) { $('modes').before($('today')); $('today').classList.add('big'); scene.stall(t.stall); }
+}).catch(() => { /* the other modes still work */ });
+$('today').onclick = () => { wake(); fx.click(); $('today').blur(); start({ ulta: false, daily: true }); };
 $('bill').addEventListener('cancel', (e) => e.preventDefault());
 $('walk').onclick = () => { $('walk').blur(); $('you').textContent = G.ulta ? '(You let them go…)' : '(You walk away…)'; turn({ kind: G.ulta ? 'let' : 'walk' }); };
 $('pay').onclick = () => { $('pay').blur(); $('you').textContent = G.ulta ? '(You take their offer.)' : '(You hand over the money.)'; turn({ kind: G.ulta ? 'sell' : 'pay' }); };
@@ -275,6 +288,10 @@ $('brag').onclick = async () => {
     url += '/?ulta';
     const box = (s) => (s.end !== 'deal' || s.profit < 0 ? '⬛' : s.score >= 70 ? '🟩' : s.score >= 40 ? '🟨' : '🟥');
     msg = r.home ? `Ulta Mol-Bhav: ${r.home.rank}\n${r.home.stops.map(box).join('')}\nI ran the shop and made ${signed(r.home.profit)}. Beat that:` : `I sold ${G.stall.name} a ${G.stall.item} for ${rupees(b.paid ?? 0)}. Can you do better?`;
+  } else if (G.today) {
+    url += '/?today';
+    const when = new Date(G.today.day + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+    msg = `Mol-Bhav, ${when}: ${G.today.name} at ${G.today.seller}'s stall\n${b.end === 'deal' ? `${rupees(b.start)} → ${rupees(b.paid)} ${b.score >= 70 ? '🟩' : b.score >= 40 ? '🟨' : '🟥'}` : 'I came home with nothing ⬛'}\nSame seller, same trouble for everyone today:`;
   } else if (r.home) {
     const box = (s) => (s.end !== 'deal' ? '⬛' : s.score >= 70 ? '🟩' : s.score >= 40 ? '🟨' : '🟥');
     msg = `Mol-Bhav: ${r.home.rank} (${r.home.score}/100)\n${r.home.stops.map(box).join('')}\nI saved ${rupees(r.home.saved)} by arguing out loud. Beat that:`;

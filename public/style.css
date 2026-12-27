@@ -88,3 +88,13 @@ body[data-mode=ulta] #walk:not(:disabled) { background:var(--pink); animation:nu
 @keyframes nudge { 50% { transform:translateX(3px); } }
 @media (max-width:420px) { #modes button { font-size:24px; padding-inline:16px; } }
 @media (prefers-reduced-motion:reduce) { body[data-mode=ulta] #walk:not(:disabled) { animation:none; } }
+
+#today { display:grid; gap:4px; padding:10px 20px 13px; background:var(--pink); } #today b { font-weight:400; font-size:26px; } #today span { font:500 16px/1.2 var(--body); } #today.big { color:var(--cream); }
+#weather { position:absolute; inset:0; pointer-events:none; }
+body[data-day=rain] #weather { background:repeating-linear-gradient(102deg,#cfe4ff00 0 13px,#cfe4ff66 13px 15px) 0 0/220px 260px, #20305a59; animation:rain .5s steps(8) infinite; }
+@keyframes rain { to { background-position:-55px 260px,0 0; } }
+body[data-day=power] #weather { background:radial-gradient(circle at 50% 52%,#ffb84a2e 0 16%,#120817b0 46%,#120817e0 80%); animation:flicker 1.7s steps(3) infinite; }
+@keyframes flicker { 50% { opacity:.93; } 70% { opacity:.98; } }
+body[data-day=camera] #weather::after { content:'● REC'; position:absolute; right:14px; bottom:14px; font:400 24px/1 var(--px); color:#ff5a5a; }
+@media (max-height:600px) { #today span { display:none; } }
+@media (prefers-reduced-motion:reduce) { body[data-day] #weather { animation:none; } }
