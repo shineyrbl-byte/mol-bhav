@@ -89,7 +89,7 @@ async function start({ only = null, trip = null, ulta = G.ulta, daily = false } 
   hush(); if ($('bill').open) $('bill').close();
   G.ulta = ulta; G.daily = daily; G.today = null; document.body.dataset.day = ''; document.body.dataset.mode = ulta ? 'ulta' : 'shop';
   $('wname').textContent = ulta ? 'Profit' : 'Wallet'; $('walk').textContent = ulta ? 'Let them go' : 'Walk away'; $('payw').textContent = ulta ? 'Sell for' : 'Pay';
-  $('msg').placeholder = ulta ? 'or type: ek hi bacha hai, 500 lagega' : 'or type: bhaiya, 400 mein de do';
+  $('msg').placeholder = 'or type what you say';
   Object.assign(G, { leaving: null, silences: 0, over: true, result: null, trip: null, next: null }); if (!trip) G.only = only;
   $('bubble').hidden = true; $('card').hidden = true; $('pops').replaceChildren(); $('you').textContent = ''; lock(true);
   const w = $('wipe'); w.classList.remove('go'); void w.offsetWidth; w.classList.add('go');
@@ -110,7 +110,10 @@ async function start({ only = null, trip = null, ulta = G.ulta, daily = false } 
   G.state = r.state; G.stall = r.stall; G.over = false; price(r.ask); mood(r.mood);
   $('wallet').textContent = rupees(r.wallet); $('stop').textContent = r.today ? `Today: ${r.today.name}` : r.solo ? (ulta ? 'One customer' : 'One stall') : `${r.stop} of ${r.stops}`;
   $('c-item').textContent = ulta ? `${r.stall.name} wants your ${r.stall.item}. You paid ₹${r.stall.cost}.` : `On the list: ${r.stall.item}`; $('c-hint').textContent = r.stall.hint; $('card').hidden = false;
-  $('you').textContent = ulta ? `Name your price and sell it! Hold the button (or the space bar) and talk to ${r.stall.name}.` : `Hold the button (or the space bar) and talk to ${r.stall.name}.`;
+  // The example always fits the price on the board
+  G.try = ulta ? `ek hi bacha hai, ${r.ask} lagega` : `bhaiya, ${Math.max(10, Math.round(r.ask / 20) * 10)} mein de do`;
+  $('msg').placeholder = `or type: ${G.try}`;
+  $('you').textContent = ulta ? `Name your price and sell it! Tap the yellow button and talk to ${r.stall.name}.` : `Tap the yellow button and talk to ${r.stall.name}. Ask for a lower price!`;
   await sleep(600); if (round !== G.round) return;
   lock(false);
   await perform(r.line); if (round === G.round && !G.busy) watchSilence();
@@ -132,6 +135,7 @@ async function turn(fields) {
   G.state = r.state;
   if (r.joke) { memory.seen = [...memory.seen.filter((j) => j !== r.joke), r.joke].slice(-80); remember(); }
   if (r.heard) $('you').textContent = '“' + r.heard + '”';
+  if (r.lost) { $('card').hidden = false; $('you').textContent = `Try saying: “${G.try}”`; }
   if (r.kind === 'walk' && !leaving) { stroll(); await sleep(1500); }
   const lead = r.events.findLast((e) => faceOf(e.id));
   const back = r.events.some((e) => e.id === 'called_back');
@@ -227,30 +231,34 @@ async function talkStart(e) {
   rec.want = true; clearTimeout(G.quiet); hush(); wake();
   if (!rec.stream?.active) $('you').textContent = 'Allow the microphone so they can hear you.';
   try { if (!rec.stream?.active) rec.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
-  catch { rec.want = false; $('you').textContent = 'No microphone here. You can type instead.'; $('msg').focus(); return; }
-  if (!rec.want) { $('you').textContent = 'Mic ready. Hold the button while you talk.'; watchSilence(); return; }
-  if (G.busy || G.over) { rec.want = false; return; }
+  catch { rec.want = rec.latch = false; $('you').textContent = 'No microphone here. You can type instead.'; $('msg').focus(); return; }
+  if (!rec.want) { $('you').textContent = 'Mic ready. Tap the button and talk.'; watchSilence(); return; }
+  if (G.busy || G.over) { rec.want = rec.latch = false; return; }
   const type = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg'].find((t) => MediaRecorder.isTypeSupported(t));
   const chunks = [], began = performance.now(), mr = rec.mr = new MediaRecorder(rec.stream, type ? { mimeType: type } : {});
   mr.ondataavailable = (ev) => ev.data.size && chunks.push(ev.data);
   mr.onstop = () => {
-    rec.on = false; $('mic').classList.remove('rec'); $('mic').style.removeProperty('--lvl'); $('mic').firstElementChild.textContent = 'Hold to talk';
-    if (performance.now() - began < 350) { $('you').textContent = 'Hold the button while you talk.'; watchSilence(); return; }
+    rec.on = false; $('mic').classList.remove('rec'); $('mic').style.removeProperty('--lvl'); $('mic').firstElementChild.textContent = 'Tap to talk'; rec.latch = false;
+    if (performance.now() - began < 350) { $('you').textContent = 'That was very short. Tap, talk, then tap again.'; watchSilence(); return; }
     $('you').textContent = 'Listening…';
     turn({ audio: new Blob(chunks, { type: mr.mimeType }) });
   };
-  mr.start(); rec.on = true; $('mic').classList.add('rec'); $('mic').firstElementChild.textContent = 'Let go to send'; $('you').textContent = '';
+  mr.start(); rec.on = true; $('mic').classList.add('rec'); sendLabel(); $('you').textContent = '';
   const an = audioContext().createAnalyser(), src = audioContext().createMediaStreamSource(rec.stream), d = new Uint8Array(an.fftSize); src.connect(an);
   const meter = setInterval(() => { if (!rec.on) { clearInterval(meter); src.disconnect(); return; } an.getByteTimeDomainData(d); let m = 0; for (const v of d) m = Math.max(m, Math.abs(v - 128)); $('mic').style.setProperty('--lvl', Math.min(1, m / 60)); }, 60);
   rec.cap = setTimeout(talkEnd, 15000);
 }
-function talkEnd() { rec.want = false; clearTimeout(rec.cap); if (rec.mr?.state === 'recording') rec.mr.stop(); }
-$('mic').addEventListener('pointerdown', (e) => { $('mic').setPointerCapture(e.pointerId); talkStart(e); });
-for (const ev of ['pointerup', 'pointercancel']) $('mic').addEventListener(ev, talkEnd);
+const sendLabel = () => { $('mic').firstElementChild.textContent = rec.latch ? 'Tap to send' : 'Let go to send'; };
+// Tap, talk, tap again. Or hold the button while you talk: a long press ends when you let go.
+function press(e) { if (rec.latch) { talkEnd(); return; } rec.down = performance.now(); talkStart(e); }
+function release() { if (rec.latch || !(rec.want || rec.on)) return; if (performance.now() - rec.down < 350) { rec.latch = true; if (rec.on) sendLabel(); } else talkEnd(); }
+function talkEnd() { rec.want = rec.latch = false; clearTimeout(rec.cap); if (rec.mr?.state === 'recording') rec.mr.stop(); }
+$('mic').addEventListener('pointerdown', (e) => { $('mic').setPointerCapture(e.pointerId); press(e); });
+$('mic').addEventListener('pointerup', release); $('mic').addEventListener('pointercancel', talkEnd);
 $('mic').addEventListener('contextmenu', (e) => e.preventDefault());
 const isTalkKey = (e) => e.code === 'Space' && document.body.dataset.screen === 'game' && !$('bill').open && e.target.tagName !== 'INPUT' && !(e.target.tagName === 'BUTTON' && e.target.id !== 'mic');
-addEventListener('keydown', (e) => { if (isTalkKey(e)) { e.preventDefault(); if (!e.repeat) talkStart(e); } });
-addEventListener('keyup', (e) => { if (e.code === 'Space' && (rec.want || rec.on)) { e.preventDefault(); talkEnd(); } });
+addEventListener('keydown', (e) => { if (isTalkKey(e)) { e.preventDefault(); if (!e.repeat) press(e); } });
+addEventListener('keyup', (e) => { if (e.code === 'Space' && (rec.want || rec.on)) { e.preventDefault(); release(); } });
 addEventListener('blur', talkEnd);
 
 const home = () => { ++G.round; hush(); clearTimeout(G.quiet); G.over = true; if ($('bill').open) $('bill').close(); document.body.dataset.screen = 'title'; scene.s.title = true; scene.stall('pappu'); };

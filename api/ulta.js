@@ -6,6 +6,7 @@ import { detect } from '../lib/langs.js';
 import { understand, reply } from '../lib/counter.js';
 import { MUMMY } from '../lib/stalls.js';
 import { anyOf } from '../lib/talk.js';
+import { LOST } from '../lib/about.js';
 import { handle } from '../lib/http.js';
 
 const line = (who, l) => ({ ...l, audio: seal('line', { text: l.hi, voice: who.voice, lang: l.lang ?? who.lang }) });
@@ -44,7 +45,7 @@ async function turn(form) {
   const { state, events } = serve(prev, move, c);
   const answer = await reply(c, state, move, events);
   state.log.at(-1).reply = answer.hi;
-  const out = { joke: state.log.at(-1).joke, state: seal('visit', state, 180), heard: move.said, kind: move.kind, events, ask: state.offer, mood: state.mood, leaving: state.leaving, end: state.end, line: line(c, answer) };
+  const out = { joke: state.log.at(-1).joke, state: seal('visit', state, 180), heard: move.said, lost: LOST.test(move.said ?? ''), kind: move.kind, events, ask: state.offer, mood: state.mood, leaving: state.leaving, end: state.end, line: line(c, answer) };
   if (state.end) {
     out.bill = ledger(state, c);
     const day = addVisit(state.day, out.bill), next = CUSTOMERS[day.route[day.stops.length]];

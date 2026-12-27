@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { about, allAbout, ANSWERS, FLAWS } from '../lib/about.js';
+import { about, allAbout, ANSWERS, FLAWS, LOST } from '../lib/about.js';
 import { TWISTS, dayInIndia, deal, forToday, stallOn } from '../lib/daily.js';
 import { STALLS } from '../lib/stalls.js';
 import { newGame, play, bill } from '../lib/engine.js';
@@ -23,6 +23,13 @@ test('a question gets its answer and a flaw gets the joke about that flaw', () =
   assert.ok(pickJoke(pappu, chat, [], [], 'accha', false));
   assert.equal(about(pappu, [{ id: 'offer' }], 'button dheela hai'), null);
   for (const id in STALLS) { assert.ok(ANSWERS[id].length > 3 && FLAWS[id].length > 2); assert.equal(new Set(allAbout(id)).size, allAbout(id).length); }
+});
+test('somebody who is lost gets help, and normal haggling is not taken for it', () => {
+  for (const said of ['what do I do?', 'how do I play this', 'help', "I don't understand", 'mujhe kya karna hai?', 'क्या करना है?', 'kaise khelte hain', 'मुझे समझ नहीं आया']) {
+    assert.ok(LOST.test(said), said);
+    for (const id in STALLS) assert.match(pickJoke(STALLS[id], chat, [], [], said, true), /price/, said);
+  }
+  for (const said of ['hello', '60 mein de do', 'kya kar rahe ho bhaiya', 'how much is this', 'how do I look in this kurta', 'I do not know anybody who pays 1200', 'बहुत महंगा है', 'phir mummy kya bolegi']) assert.ok(!LOST.test(said), said);
 });
 test('a bare price or half a translation is not a line, and the subtitle gets its price', () => {
   assert.equal(checkLine('980 रुपये। ||| ₹980.', [980], 980), null);

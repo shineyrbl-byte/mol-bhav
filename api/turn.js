@@ -6,6 +6,7 @@ import { seal, open } from '../lib/seal.js';
 import { hear } from '../lib/sarvam.js';
 import { detect } from '../lib/langs.js';
 import { understand, answer } from '../lib/talk.js';
+import { LOST } from '../lib/about.js';
 import { handle } from '../lib/http.js';
 
 const line = (who, l) => ({ ...l, audio: seal('line', { text: l.hi, voice: who.voice, lang: l.lang ?? who.lang }) });
@@ -31,7 +32,7 @@ export const POST = handle(async (request) => {
   const { state, events } = play(prev, move, stall);
   const reply = await answer(stall, state, move, events);
   state.log.at(-1).reply = reply.hi;
-  const out = { joke: state.log.at(-1).joke, state: seal('game', state, 180), heard: move.said, kind: move.kind, events, ask: state.ask, mood: state.mood, end: state.end, line: line(stall, reply) };
+  const out = { joke: state.log.at(-1).joke, state: seal('game', state, 180), heard: move.said, lost: LOST.test(move.said ?? ''), kind: move.kind, events, ask: state.ask, mood: state.mood, end: state.end, line: line(stall, reply) };
   if (state.end) {
     out.bill = bill(state, stall);
     const trip = addStop(state.trip, out.bill);
