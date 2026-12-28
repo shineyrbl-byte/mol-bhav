@@ -18,6 +18,10 @@ Mummy gives you ₹2,000 and a list of five things. At full price they cost almo
 | "Antique" lamp | Chandu, thriller narrator | <details><summary>show</summary>Ask about the price sticker</details> |
 | Ride home | Bittu, the final boss | <details><summary>show</summary>Ask for the meter</details> |
 
+## The replay
+
+Every bill can be opened. It draws how the price moved, crosses out the lines that cost you money, and writes a better one under each: "wah, kitna sundar" becomes "Theek hai, kuch khaas nahi." It works on both sides of the counter, and the rules live in `lib/replay.js`. The idea of a coaching tip after every line came from trying [Red Pen](https://github.com/ShambhaviCode/RedPen) on swap day.
+
 ## Ulta Mol-Bhav: run the shop
 
 Now you stand behind the counter, and the same five sellers come back as customers. Each has a secret highest price and a soft spot. Name your price, praise the goods, stay quiet. When they walk out, watch them: a customer who stops and looks back is bluffing. Let a bluffer go and they return with more money; let a real one go and the sale is lost. Make ₹1,500 to cover the day's rent. The rules are in `lib/ulta.js`.

@@ -98,3 +98,8 @@ body[data-day=power] #weather { background:radial-gradient(circle at 50% 52%,#ff
 body[data-day=camera] #weather::after { content:'● REC'; position:absolute; right:14px; bottom:14px; font:400 24px/1 var(--px); color:#ff5a5a; }
 @media (max-height:600px) { #today span { display:none; } }
 @media (prefers-reduced-motion:reduce) { body[data-day] #weather { animation:none; } }
+/* The replay on the bill */
+#b-replay { border-top:2px dashed #2a143355; padding-top:9px; font-size:16px; } #b-replay summary { cursor:pointer; font-weight:700; padding:6px 0; }
+#b-graph { width:100%; height:92px; display:block; margin:6px 0 8px; } #b-replay ol { list-style:none; padding:0; margin:0; display:grid; gap:7px; }
+#b-replay li { display:grid; grid-template-columns:1fr auto; gap:1px 12px; line-height:1.25; overflow-wrap:anywhere; } #b-replay li b { font:400 21px/1 var(--px); color:#0b6b66; } #b-replay .slip b { color:#b81e47; }
+#b-replay s { text-decoration-color:#d81e4a; text-decoration-thickness:2px; } #b-replay em { grid-column:1; color:#b81e47; font-weight:700; font-style:normal; }

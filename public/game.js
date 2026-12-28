@@ -171,7 +171,7 @@ function showBill(r) {
   fillSums([['First price', rupees(b.start)], ['Would have taken', rupees(b.floor)], ['You paid', deal ? rupees(b.paid) : 'Nothing']]);
   const item = (cls, head, e) => { const d = make('p', undefined, cls); d.append(make('b', `${head} (${e.delta > 0 ? '+' : '−'}${rupees(Math.abs(e.delta))}) `), e.said ? `“${e.said}”` : e.label + '.'); return d; };
   $('b-lines').replaceChildren(...[b.worst && item('bad', 'Costliest line', b.worst), b.best && item('ok', 'Best move', b.best)].filter(Boolean));
-  $('b-tip').textContent = b.tip; $('b-tip').hidden = false; $('b-lines').hidden = false; $('b-trip').hidden = true;
+  $('b-tip').textContent = b.tip; $('b-tip').hidden = false; $('b-lines').hidden = false; $('b-trip').hidden = true; showReplay(b);
   if (G.today) {
     const old = memory.day?.key === G.today.day ? memory.day.best : null, best = deal ? Math.min(b.paid, old ?? b.paid) : old;
     if (best) { memory.day = { key: G.today.day, best }; remember(); }
@@ -183,6 +183,27 @@ function showBill(r) {
   if (r.mummy && !r.home) mummySays(r.mummy, b.grade);
   open();
 }
+// The replay: how the price moved, with a red pen for the mistakes.
+function showReplay(b) {
+  const box = $('b-replay'), { lines, lost } = b.replay ?? { lines: [] }; box.hidden = !lines.length; box.open = false;
+  if (box.hidden) return;
+  const slips = lines.filter((l) => l.fix).length;
+  box.querySelector('summary').textContent = slips ? `${lost ? `${rupees(lost)} lost to your own words.` : slips === 1 ? 'One line to fix.' : `${slips} lines to fix.`} See what to say instead` : 'No mistakes. See the whole haggle';
+  box.querySelector('ol').replaceChildren(...lines.map((l) => {
+    const li = make('li', undefined, l.bad ? 'slip' : ''), d = l.to - l.from || l.cost, said = make(l.fix ? 's' : 'span', l.said);
+    li.append(said, make('b', d ? signed(d) : '·'));
+    if (l.fix) li.append(make('em', l.fix));
+    return li;
+  }));
+  box.ontoggle = () => { if (box.open) { graph(lines, b); box.scrollIntoView({ block: 'nearest' }); } };
+}
+function graph(lines, b) {
+  const cv = $('b-graph'), k = Math.min(2, devicePixelRatio), w = cv.clientWidth, h = cv.clientHeight, c = cv.getContext('2d'); cv.width = w * k; cv.height = h * k; c.scale(k, k);
+  const v = [lines[0].from, ...lines.map((l) => l.to)], edge = b.max ?? b.floor, lo = Math.min(...v, edge), hi = Math.max(...v, edge), x = (i) => 10 + (i * (w - 20)) / (v.length - 1), y = (n) => 12 + ((hi - n) / (hi - lo || 1)) * (h - 24);
+  c.strokeStyle = '#2a143355'; c.setLineDash([4, 4]); c.lineWidth = 2; c.beginPath(); c.moveTo(0, y(edge)); c.lineTo(w, y(edge)); c.stroke(); c.setLineDash([]);
+  c.lineWidth = 4; lines.forEach((l, i) => { c.strokeStyle = l.bad && l.from !== l.to ? '#d81e4a' : '#0b6b66'; c.beginPath(); c.moveTo(x(i), y(v[i])); c.lineTo(x(i + 1), y(v[i + 1])); c.stroke(); });
+  v.forEach((n, i) => { c.fillStyle = i && lines[i - 1].bad ? '#d81e4a' : '#0b6b66'; c.fillRect(x(i) - 4, y(n) - 4, 8, 8); });
+}
 const LEDGER = { great: 'Master seller!', good: 'Good business', bad: 'They got a bargain', loss: 'Sold at a loss!', lost: 'They left', stormed: 'They stormed out', closed: 'Too slow' };
 const signed = (n) => (n < 0 ? '−' : '+') + rupees(Math.abs(n));
 function showLedger(r) {
@@ -193,7 +214,7 @@ function showLedger(r) {
   fillSums([['You paid', rupees(b.cost)], ['Would have paid you', rupees(b.max)], ['Sold for', deal ? rupees(b.paid) : 'Nothing'], ['Profit', deal ? signed(b.profit) : '₹0']]);
   const item = (cls, head, e) => { const d = make('p', undefined, cls); d.append(make('b', `${head} (${signed(e.delta)}) `), e.said ? `“${e.said}”` : e.label + '.'); return d; };
   $('b-lines').replaceChildren(...[b.best && item('ok', 'Best line', b.best), b.worst && item('bad', 'Costliest line', b.worst)].filter(Boolean));
-  $('b-tip').textContent = b.tip; $('b-tip').hidden = false; $('b-lines').hidden = false; $('b-trip').hidden = true; $('mumbox').hidden = true;
+  $('b-tip').textContent = b.tip; $('b-tip').hidden = false; $('b-lines').hidden = false; $('b-trip').hidden = true; $('mumbox').hidden = true; showReplay(b);
   $('again').textContent = r.next ? `Next: ${r.next.name}` : r.home ? 'Close the shop' : 'Sell again';
   $('brag').textContent = r.next || r.home ? 'Quit' : 'Copy result';
   open();
@@ -203,7 +224,7 @@ function showEvening(r) {
   $('b-title').textContent = h.rank; $('b-sub').textContent = `Selling score: ${h.score} out of 100`;
   $('b-trip').replaceChildren(...h.stops.map((s) => { const li = make('li'), c = make('canvas'), got = s.end === 'deal'; portrait(c, s.id); const v = make('span'); v.append(make('b', got ? signed(s.profit) : 'Left', got && s.profit >= 0 ? '' : 'miss')); li.append(c, make('span', s.item), v); return li; }));
   fillSums([['Rent for the day', rupees(h.rent)], ['Your profit', signed(h.profit)]]);
-  $('b-trip').hidden = false; $('b-lines').hidden = true; $('b-tip').hidden = true; $('mumbox').hidden = false;
+  $('b-trip').hidden = false; $('b-lines').hidden = true; $('b-tip').hidden = $('b-replay').hidden = true; $('mumbox').hidden = false;
   $('again').textContent = 'Open again tomorrow'; $('brag').textContent = 'Copy result';
   h.profit >= h.rent ? fx.sale() : fx.lose();
   mummySays(r.mummy, h.verdict === 'rich' ? 'great' : h.verdict === 'paid' ? 'good' : 'bad'); open();
@@ -217,7 +238,7 @@ function showHome(r) {
   $('b-title').textContent = h.rank; $('b-sub').textContent = `Haggling score: ${h.score} out of 100`;
   $('b-trip').replaceChildren(...h.stops.map((s) => { const li = make('li'), c = make('canvas'), got = s.end === 'deal'; portrait(c, s.id); const v = make('span'); if (got) v.append(make('s', rupees(s.start)), make('b', rupees(s.paid))); else v.append(make('b', s.id === 'auto' ? 'Walked' : 'Missing', 'miss')); li.append(c, make('span', s.item), v); return li; }));
   fillSums([['Saved by haggling', rupees(h.saved)], ['Spent', rupees(h.spent)], ['Left in wallet', rupees(h.wallet)]]);
-  $('b-trip').hidden = false; $('b-lines').hidden = true; $('b-tip').hidden = true; $('mumbox').hidden = false;
+  $('b-trip').hidden = false; $('b-lines').hidden = true; $('b-tip').hidden = $('b-replay').hidden = true; $('mumbox').hidden = false;
   $('again').textContent = 'Shop again'; $('brag').textContent = 'Copy result';
   h.score >= 50 ? fx.sale() : fx.lose();
   mummySays(r.mummy, h.verdict === 'perfect' ? 'great' : h.verdict === 'good' ? 'good' : 'bad'); open();
