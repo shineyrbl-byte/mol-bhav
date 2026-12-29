@@ -2,9 +2,9 @@
 
 A voice haggling game. **Anything you say can and will be used against your wallet.**
 
-**[Play it here](https://mol-bhav-two.vercel.app)**
+**[Play it here](https://mol-bhav-two.vercel.app)** · **[Watch the 2-minute demo](https://mol-bhav-two.vercel.app/demo.mp4)**
 
-Built for the Sarvam Year-End Hackathon 2026. Work in progress.
+Built for the Sarvam Year-End Hackathon 2026, in the Save More Money track.
 
 ![Mol-Bhav](public/og.png)
 
@@ -17,6 +17,12 @@ Mummy gives you ₹2,000 and a list of five things. At full price they cost almo
 | Saree | Lakshmi Aunty from Chennai | <details><summary>show</summary>Speak Tamil to her</details> |
 | "Antique" lamp | Chandu, thriller narrator | <details><summary>show</summary>Ask about the price sticker</details> |
 | Ride home | Bittu, the final boss | <details><summary>show</summary>Ask for the meter</details> |
+
+| Praise costs money | Walking away works |
+|---|---|
+| ![Pappu raises the price](docs/love.png) | ![Pappu calls you back](docs/walk.png) |
+| **The replay fixes your lines** | **Run the shop yourself** |
+| ![The bill with its replay](docs/replay.png) | ![Ramu haggles for an umbrella](docs/shop.png) |
 
 ## The replay
 

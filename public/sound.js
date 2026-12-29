@@ -1,3 +1,4 @@
+const STALL = 8000;
 let ctx, out, analyser, muted = false, el, timer;
 export function wake() {
   if (!ctx) {
@@ -35,6 +36,11 @@ export function say(token, onLevel) {
     for (const ev of ['ended', 'error', 'hushed']) el.addEventListener(ev, stop, { once: true });
     el.src = '/api/speak?t=' + token;
     el.play().catch(stop);
-    timer = setInterval(() => { analyser.getByteTimeDomainData(data); let m = 0; for (const v of data) m = Math.max(m, Math.abs(v - 128)); onLevel(m / 128); }, 60);
+    let at = -1, since = performance.now();
+    timer = setInterval(() => {
+      // A clip that stalls must not hold up the game: after 8 seconds without progress, move on.
+      if (el.currentTime !== at) { at = el.currentTime; since = performance.now(); } else if (performance.now() - since > STALL) { hush(); return; }
+      analyser.getByteTimeDomainData(data); let m = 0; for (const v of data) m = Math.max(m, Math.abs(v - 128)); onLevel(m / 128);
+    }, 60);
   });
 }

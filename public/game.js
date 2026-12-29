@@ -230,7 +230,7 @@ function showEvening(r) {
   mummySays(r.mummy, h.verdict === 'rich' ? 'great' : h.verdict === 'paid' ? 'good' : 'bad'); open();
 }
 function mummySays(m, grade) { $('m-hi').textContent = m.hi; $('m-en').textContent = m.en; drawMummy($('mum'), grade); setTimeout(() => $('bill').open && say(m.audio, () => {}), 700); }
-function open() { $('bubble').hidden = true; $('bill').showModal(); $('bill').scrollTop = 0; $('again').focus(); }
+function open() { $('bubble').hidden = true; $('bill').showModal(); $('again').focus({ preventScroll: true }); $('bill').scrollTop = 0; }
 
 // The end of a full trip: Mummy goes through the bags.
 function showHome(r) {
